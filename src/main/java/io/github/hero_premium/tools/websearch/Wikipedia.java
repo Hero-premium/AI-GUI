@@ -80,12 +80,13 @@ public class Wikipedia extends Source {
     public String search(String query) {
         String result = "something went wrong";
         try {
-            HttpResponse<String> response = Util.client.send(buildRequest(query), HttpResponse.BodyHandlers.ofString());
-            result = filterAndBuildResponse(response.body());
-        } catch (ConnectException _) {
+            result = filterAndBuildResponse(Util.client.send(buildRequest(query), HttpResponse.BodyHandlers.ofString()).body());
+        } catch (ConnectException e) {
             result = "couldn’t reach Wikipedia";
-        } catch (HttpTimeoutException _) {
+            LOGGER.warn(result, e);
+        } catch (HttpTimeoutException e) {
             result = "connection timed out";
+            LOGGER.warn(result, e);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             LOGGER.error(e.getMessage(), e);
@@ -106,7 +107,7 @@ public class Wikipedia extends Source {
                 .map(Wikipedia::appendResponse)
                 .collect(Collectors.joining());
 
-        return result.isEmpty() ? "no results were found" : result;
+        return result.isBlank() ? "no results were found" : result;
     }
 
     private static @NotNull String appendResponse(WikipediaResponse.@NotNull Page page) {

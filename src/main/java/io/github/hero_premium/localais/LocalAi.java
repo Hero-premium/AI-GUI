@@ -5,14 +5,13 @@ import io.github.hero_premium.Requests.RequestOut;
 import io.github.hero_premium.Role;
 import io.github.hero_premium.util.Util;
 import org.jetbrains.annotations.Contract;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Unmodifiable;
 import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.ConnectException;
 import java.net.URI;
@@ -22,6 +21,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
 /**
@@ -34,18 +34,20 @@ public class LocalAi {
 
     public final String modelName;
 
-    private final AtomicBoolean isBusy = new AtomicBoolean(false);
     private volatile boolean interrupted = false;
+    private final AtomicReference<InputStreamReader> inputStreamReader = new AtomicReference<>();
+    private final AtomicBoolean isBusy = new AtomicBoolean(false);
 
     protected LocalAi(String modelName) {
         this.modelName = Objects.requireNonNull(modelName, "modelName must not be null");
     }
 
     protected void sendRequest(HttpRequest request, Consumer<RequestOut> responseConsumer) {
-        // if the model is already thinking isBusy would be true and the check will fail therefor throw
-        if (!isBusy.compareAndSet(false, true))
-            throw new IllegalStateException("cannot accept more than one request at a time");
-        try (BufferedReader reader = createBufferedReader(request)) {
+        ensureIsNotBusy();
+        try (var varStreamReader = createInputStreamReader(request);
+             BufferedReader reader = new BufferedReader(varStreamReader)
+        ) {
+            inputStreamReader.set(varStreamReader);
             readLines(responseConsumer, reader);
         } catch (ConnectException e) {
             LOGGER.error("connection failed: ", e);
@@ -58,29 +60,48 @@ public class LocalAi {
             LOGGER.error("Interrupted: ", e);
             responseConsumer.accept(genericFailureMessage());
         } finally {
+            inputStreamReader.set(null);
             isBusy.set(false);
             interrupted = false;
         }
     }
 
-    private @NotNull RequestOut genericFailureMessage() {
+    private void ensureIsNotBusy() {
+        // if the model is already thinking isBusy would be true and the check will fail therefor throw
+        if (!isBusy.compareAndSet(false, true))
+            throw new IllegalStateException("cannot accept more than one request at a time");
+    }
+
+    private @NonNull RequestOut genericFailureMessage() {
         return RequestOut.failureDefaultsIn(modelName, "something went wrong while generating this response");
     }
 
-    private void readLines(@NotNull Consumer<RequestOut> responseConsumer, @NotNull BufferedReader reader) throws IOException {
+    private void readLines(@NonNull Consumer<RequestOut> responseConsumer, @NonNull BufferedReader reader) {
         RequestOut requestOut;
         do {
             if (interrupted) {
-                responseConsumer.accept(RequestOut.failureDefaultsIn(modelName, "this response was interrupted"));
+                responseConsumer.accept(thisResponseWasInterrupted());
                 break;
             }
-            requestOut = Util.gson.fromJson(reader.readLine(), RequestOut.class);
+            try {
+                requestOut = Util.gson.fromJson(reader.readLine(), RequestOut.class);
+            } catch (IOException _) {
+                requestOut = null;
+            }
+            if (requestOut == null) {
+                responseConsumer.accept(thisResponseWasInterrupted());
+                break;
+            }
             isBusy.set(!requestOut.done());
             responseConsumer.accept(requestOut);
         } while (!requestOut.done());
     }
 
-    private @NotNull RequestOut ollamaDownMessage() {
+    private @NonNull RequestOut thisResponseWasInterrupted() {
+        return RequestOut.failureDefaultsIn(modelName, "this response was interrupted");
+    }
+
+    private @NonNull RequestOut ollamaDownMessage() {
         return RequestOut.failureDefaultsIn(modelName,
                 """
                         couldn't reach ollama server,
@@ -89,25 +110,23 @@ public class LocalAi {
         );
     }
 
-    private @NotNull
-    static BufferedReader createBufferedReader(HttpRequest request) throws IOException, InterruptedException {
-        return new BufferedReader(
-                new InputStreamReader(
-                        Util.client.send(request, HttpResponse.BodyHandlers.ofInputStream()).body(),
-                        StandardCharsets.UTF_8));
+    private @NonNull
+    static InputStreamReader createInputStreamReader(HttpRequest request) throws IOException, InterruptedException {
+        InputStream body = Util.client.send(request, HttpResponse.BodyHandlers.ofInputStream()).body();
+        return new InputStreamReader(body, StandardCharsets.UTF_8);
     }
 
     public void chat(List<Requests.Message> messages, Consumer<Requests.RequestOut> out) {
-        var userFacingList = getUserFacingList(messages);
-        if (!userFacingList.isEmpty())
-            throw new IllegalArgumentException("a user facing message must not reach the ai " + userFacingList);
-        sendRequest(LocalAi.buildHttpRequest(new Requests.RequestIn(modelName, messages)), out);
+        throwIfHasUserFacing(messages);
+        sendRequest(buildHttpRequest(new Requests.RequestIn(modelName, messages)), out);
     }
 
-    private static @NotNull @Unmodifiable List<Requests.Message> getUserFacingList(@NonNull List<Requests.Message> messages) {
-        return messages.stream()
+    private static void throwIfHasUserFacing(@NonNull List<Requests.Message> messages) {
+        var userFacingList = messages.stream()
                 .filter(message -> message.role() == Role.USER_FACING)
                 .toList();
+        if (!userFacingList.isEmpty())
+            throw new IllegalArgumentException("a user facing message must not reach the ai " + userFacingList);
     }
 
     @Contract(pure = true)
@@ -116,8 +135,15 @@ public class LocalAi {
     }
 
     public void interrupt() {
-        if (!isBusy.get()) throw new IllegalStateException("cannot be interrupted if the ai is not thinking");
-        this.interrupted = true;
+        if (!isBusy()) throw new IllegalStateException("cannot be interrupted if the ai is not thinking");
+        try {
+            var varInputStream = inputStreamReader.get();
+            if (varInputStream != null) varInputStream.close();
+        } catch (IOException e) {
+            LOGGER.error("IO error: ", e);
+        } finally {
+            this.interrupted = true;
+        }
     }
 
     static HttpRequest buildHttpRequest(Requests.RequestIn requestIn) {
