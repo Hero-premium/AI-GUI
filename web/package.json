@@ -1,7 +1,4 @@
 {
-  "scripts": {
-    "start": "node main.js"
-  },
   "dependencies": {
     "typescript": "^7.0.2"
   }
