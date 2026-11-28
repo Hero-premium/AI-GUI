@@ -2,6 +2,7 @@ package io.github.hero_premium.commands;
 
 import io.github.hero_premium.Requests;
 import io.github.hero_premium.clients.Client;
+import io.github.hero_premium.localais.LocalAi;
 import io.github.hero_premium.program.conversations.Conversation;
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
@@ -67,7 +68,7 @@ class CommandsRegistryTest {
         };
 
         List<Requests.Message> message = CommandsRegistry.findAndRunCommand(
-                "aCommandThatDoesntExist", null, client);
+                "aCommandThatDoesntExist", null, client, null);
         assertEquals("invalid command, use /getAllCommands for all commands", message.getFirst().content());
     }
 
@@ -79,7 +80,7 @@ class CommandsRegistryTest {
     private @NonNull Command createCommand(String command) {
         return new Command(command) {
             @Override
-            protected @NonNull List<Requests.Message> runCommand(Conversation conversation, Client client, String[] arguments) {
+            protected @NonNull List<Requests.Message> runCommand(Conversation conversation, Client client, String[] arguments, LocalAi ai) {
                 return List.of();
             }
         };

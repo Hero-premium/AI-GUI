@@ -3,9 +3,11 @@ package io.github.hero_premium.commands;
 import io.github.hero_premium.Requests;
 import io.github.hero_premium.Role;
 import io.github.hero_premium.clients.Client;
+import io.github.hero_premium.localais.LocalAi;
 import io.github.hero_premium.program.conversations.Conversation;
 import io.github.hero_premium.util.Util;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -21,7 +23,7 @@ public class SaveChatTranscript extends Command {
     }
 
     @Override
-    protected List<Requests.Message> runCommand(@NotNull Conversation conversation, Client client, String[] arguments) {
+    protected @Nullable List<Requests.Message> runCommand(@NotNull Conversation conversation, Client client, String[] arguments, LocalAi ai) {
         String result;
         try (FileWriter fileWriter = new FileWriter("transcript.JSON")) {
             fileWriter.write(Util.gson.toJson(conversation.getMessages()));

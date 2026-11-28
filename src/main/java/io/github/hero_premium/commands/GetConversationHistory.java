@@ -3,7 +3,9 @@ package io.github.hero_premium.commands;
 import io.github.hero_premium.Requests;
 import io.github.hero_premium.Role;
 import io.github.hero_premium.clients.Client;
+import io.github.hero_premium.localais.LocalAi;
 import io.github.hero_premium.program.conversations.Conversation;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -19,7 +21,7 @@ public class GetConversationHistory extends Command {
     }
 
     @Override
-    protected List<Requests.Message> runCommand(Conversation conversation, Client client, String[] arguments) {
+    protected @Nullable List<Requests.Message> runCommand(Conversation conversation, Client client, String[] arguments, LocalAi ai) {
         for (Requests.Message message : conversation.getMessages()) {
             boolean noMessage = message.content() == null || message.content().isEmpty();
 

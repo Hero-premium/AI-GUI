@@ -3,6 +3,7 @@ package io.github.hero_premium.commands;
 import io.github.hero_premium.Requests;
 import io.github.hero_premium.Role;
 import io.github.hero_premium.clients.Client;
+import io.github.hero_premium.localais.LocalAi;
 import io.github.hero_premium.program.conversations.Conversation;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
@@ -54,7 +55,7 @@ public final class CommandsRegistry {
      * @param givenCommand the command line of the command
      * @return the command, null if the command doesn't exist
      * @throws NullPointerException if givenCommand was null
-     * @see #findAndRunCommand(String, Conversation, Client)
+     * @see #findAndRunCommand(String, Conversation, Client, LocalAi)
      */
     public static Command findCommand(@NotNull String givenCommand) {
         Objects.requireNonNull(givenCommand, "givenCommand must not be null");
@@ -71,7 +72,7 @@ public final class CommandsRegistry {
      * @param client       the current client
      * @return the command return, a list of messages
      */
-    public static @NotNull List<Requests.Message> findAndRunCommand(String givenCommand, Conversation conversation, Client client) {
+    public static @NotNull List<Requests.Message> findAndRunCommand(String givenCommand, Conversation conversation, Client client, LocalAi ai) {
         Command command = findCommand(givenCommand);
         LOGGER.debug("looking for command {}", givenCommand);
         if (command == null) {
@@ -79,7 +80,7 @@ public final class CommandsRegistry {
             return List.of(new Requests.Message(Role.USER_FACING, "invalid command, use /getAllCommands for all commands"));
         }
         LOGGER.debug("found {}", command);
-        List<Requests.Message> messages = command.runCommand(conversation, client, parseCommand(command, givenCommand));
+        List<Requests.Message> messages = command.runCommand(conversation, client, parseCommand(command, givenCommand), ai);
         return messages == null ? List.of() : messages;
     }
 

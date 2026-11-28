@@ -143,7 +143,7 @@ public class Program {
 
     private boolean handleCommands(@NotNull String request, Conversation conversation) {
         if (!request.startsWith("/")) return false;
-        for (Message message : CommandsRegistry.findAndRunCommand(request, conversation, client)) {
+        for (Message message : CommandsRegistry.findAndRunCommand(request, conversation, client, ai)) {
             displayMessage(message);
         }
         return true;
@@ -179,5 +179,9 @@ public class Program {
 
     public Conversation newConversation(String title) {
         return conversationsManager.newConversation(title);
+    }
+
+    public void interruptAI() {
+        ai.interrupt();
     }
 }
