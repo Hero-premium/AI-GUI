@@ -1,8 +1,10 @@
-#message-form {
-    position: fixed;
-    bottom: 0;
+body {
+    background: linear-gradient(135deg, #000000, #271c2d);
+    display: flex;
+    min-height: 100dvh;
+    margin: 0;
 }
 
-textarea {
-    width: 400%;
+form {
+    margin: auto auto 0;
 }
