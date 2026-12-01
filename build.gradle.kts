@@ -33,6 +33,7 @@ dependencies {
     implementation("org.xerial:sqlite-jdbc:3.53.2.1")
     implementation("com.ezylang:EvalEx:3.7.0")
     implementation("org.springframework.boot:spring-boot-starter-web")
+    implementation("org.springframework.boot:spring-boot-starter-websocket")
     compileOnly("org.jetbrains:annotations:26.1.0")
 }
 

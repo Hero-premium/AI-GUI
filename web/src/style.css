@@ -6,5 +6,28 @@ body {
 }
 
 form {
-    margin: auto auto 0;
+    display: flex;
+    margin: auto auto 1dvh;
+}
+
+#inputBox {
+    min-width: 100dvh;
+}
+
+#sendButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 5dvh;
+    height: 5dvh;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+#sendButton img {
+    width: 7dvh;
+    height: 7dvh;
+    object-fit: contain;
 }
