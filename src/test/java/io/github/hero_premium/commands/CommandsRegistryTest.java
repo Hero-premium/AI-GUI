@@ -2,6 +2,7 @@ package io.github.hero_premium.commands;
 
 import io.github.hero_premium.Requests;
 import io.github.hero_premium.clients.Client;
+import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
 
@@ -38,7 +39,7 @@ class CommandsRegistryTest {
             }
 
             @Override
-            public void displayToolsMessage(@NonNull String message) {
+            public void displayToolsMessage(@Nullable String toolName, @NonNull String message) {
             }
 
             @Override

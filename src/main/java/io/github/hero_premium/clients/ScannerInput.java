@@ -2,6 +2,7 @@ package io.github.hero_premium.clients;
 
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -34,7 +35,7 @@ public class ScannerInput extends Client {
     }
 
     @Override
-    public void displayToolsMessage(@NotNull String message) {
+    public void displayToolsMessage(@Nullable String toolName, @NotNull String message) {
         IO.println("TOOLS [ " + message + " ]");
     }
 

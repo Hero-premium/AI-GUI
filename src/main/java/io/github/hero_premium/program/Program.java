@@ -134,7 +134,7 @@ public class Program {
         if (content == null) return;
         switch (message.role()) {
             case USER -> client.displayUserMessage(content);
-            case TOOL -> client.displayToolsMessage(content);
+            case TOOL -> client.displayToolsMessage(message.tool_name(), content);
             case ASSISTANT -> client.displayAIMessage(content);
             case SYSTEM, USER_FACING -> client.displaySystemMessage(content);
             default -> LOGGER.warn("switch in io.github.hero_premium.program.Program reached an unexpected case");

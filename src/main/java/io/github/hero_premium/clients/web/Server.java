@@ -2,10 +2,10 @@ package io.github.hero_premium.clients.web;
 
 import io.github.hero_premium.clients.Client;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-@SuppressWarnings("unused")
 @SpringBootApplication
 public class Server extends Client {
 
@@ -23,7 +23,7 @@ public class Server extends Client {
     }
 
     @Override
-    public void displayToolsMessage(@NotNull String message) {
+    public void displayToolsMessage(@Nullable String toolName, @NotNull String message) {
 
     }
 

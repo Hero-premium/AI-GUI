@@ -18,6 +18,7 @@ public class RequestOutBuilder {
 
     /**
      * keeps collecting the request out contents, and only returns the whole thing when the request is finished,
+     *
      * @param request the part of request to append
      * @return the full request, or {@code null} if the request is not finished
      */
@@ -31,18 +32,21 @@ public class RequestOutBuilder {
             this.toolCalls.addAll(toolCalls);
         }
 
-        if (request.done()) {
-            RequestOut requestOut = buildRequestOut(request);
-            stringBuilder.setLength(0);
-            this.toolCalls.clear();
-            return requestOut;
-        }
-        return null;
+        if (!request.done()) return null;
+
+        RequestOut requestOut = buildRequestOut(request);
+        clearThisBuilder();
+        return requestOut;
+    }
+
+    private void clearThisBuilder() {
+        stringBuilder.setLength(0);
+        toolCalls.clear();
     }
 
     private @NotNull RequestOut buildRequestOut(@NotNull RequestOut request) {
         Message message = request.message();
-
+        if (!request.done()) throw new IllegalStateException("cannot build the request out if it's not done");
         return new RequestOut(
                 request.model(),
                 request.created_at(),

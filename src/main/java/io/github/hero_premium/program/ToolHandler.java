@@ -74,13 +74,11 @@ class ToolHandler {
         Objects.requireNonNull(ai, "ai must not be null");
     }
 
-    private static boolean hasToolCall(@Nullable List<ToolsInformation.ToolCall> toolCalls) {
+    private static boolean hasToolCall(@Nullable Collection<ToolsInformation.ToolCall> toolCalls) {
         return toolCalls != null && !toolCalls.isEmpty();
     }
 
     private static void displayAsTool(@NotNull Collection<Message> toolReplies, @NotNull Client client) {
-        toolReplies.stream()
-                .map(toolCalls -> toolCalls.tool_name() + " " + toolCalls.content())
-                .forEach(client::displayToolsMessage);
+        toolReplies.forEach(message -> client.displayToolsMessage(message.tool_name(), message.content() == null ? "" : message.content()));
     }
 }
