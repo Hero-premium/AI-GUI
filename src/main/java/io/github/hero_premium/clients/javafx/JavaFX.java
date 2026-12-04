@@ -15,6 +15,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -89,13 +90,13 @@ public class JavaFX extends Client {
     }
 
     @Override
-    public void endLine(String message) {
+    public void endLine(@NonNull String message) {
         Platform.runLater(() -> currentAiLabel = null);
         addChild(message, Pos.CENTER_RIGHT);
     }
 
     @Override
-    public void displayThinking(String message) {
+    public void displayThinking(@NonNull String message) {
         Platform.runLater(() -> {
             if (currentThinkingLabel == null) {
                 currentThinkingLabel = new GuiMessage("").getLabel();

@@ -61,13 +61,13 @@ public abstract class Client {
      *
      * @param message a custom message to display
      */
-    public abstract void endLine(String message);
+    public abstract void endLine(@NotNull String message);
 
     /**
      *
      * @param message the chunk to display in the thinking box.
      */
-    public abstract void displayThinking(String message);
+    public abstract void displayThinking(@NotNull String message);
 
     /**
      * ends the line of thinking so new thinking calls appears on a separate line.

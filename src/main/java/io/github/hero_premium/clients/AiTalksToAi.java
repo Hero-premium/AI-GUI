@@ -4,6 +4,7 @@ package io.github.hero_premium.clients;
 import io.github.hero_premium.program.Program;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 //FIXME double display bug
 //TODO make this compatible with streams
@@ -80,12 +81,12 @@ public class AiTalksToAi extends Client {
     }
 
     @Override
-    public void endLine(String message) {
+    public void endLine(@NonNull String message) {
         IO.println(message);
     }
 
     @Override
-    public void displayThinking(String message) {
+    public void displayThinking(@NonNull String message) {
 
     }
 

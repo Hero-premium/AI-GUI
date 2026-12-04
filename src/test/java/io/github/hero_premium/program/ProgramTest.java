@@ -110,11 +110,11 @@ class ProgramTest {
         }
 
         @Override
-        public void endLine(String message) {
+        public void endLine(@NonNull String message) {
         }
 
         @Override
-        public void displayThinking(String message) {
+        public void displayThinking(@NonNull String message) {
 
         }
 

@@ -3,6 +3,7 @@ package io.github.hero_premium.clients;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -55,12 +56,12 @@ public class ScannerInput extends Client {
     }
 
     @Override
-    public void endLine(String message) {
+    public void endLine(@NonNull String message) {
         IO.println(message);
     }
 
     @Override
-    public void displayThinking(String message) {
+    public void displayThinking(@NonNull String message) {
         IO.print(message);
     }
 
