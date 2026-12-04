@@ -75,9 +75,8 @@ public abstract class Client {
     public abstract void endLineOfThinking();
 
 
-    public Client setProgram(@NotNull Program program) {
+    public void setProgram(@NotNull Program program) {
         this.program = Objects.requireNonNull(program, "program must not be null");
-        return this;
     }
 
     public Client getClient() {

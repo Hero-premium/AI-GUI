@@ -51,10 +51,11 @@ public class Program {
 
     public Program(@NotNull Client client, @Nullable LocalAi ai, @NotNull String sqlUrl) {
         Objects.requireNonNull(client, "client must not be null");
-        Client varClient = Objects.requireNonNull(client.getClient(), "client.getClient() must not return null");
-        this.client = Objects.requireNonNull(varClient.setProgram(this), "client.setProgram(Program) must not return null");
+        this.conversationsManager = new ConversationsManager(sqlUrl);
         this.ai = ai;
-        conversationsManager = new ConversationsManager(sqlUrl);
+        Client varClient = Objects.requireNonNull(client.getClient(), "client.getClient() must not return null");
+        varClient.setProgram(this);
+        this.client = varClient;
     }
 
     /**
