@@ -7,11 +7,14 @@ body {
 
 form {
     display: flex;
+    width: min(100%, 900px);
     margin: auto auto 1dvh;
+    translate: -5vw 0;
 }
 
 #inputBox {
-    min-width: 100dvh;
+    flex: 1;
+    min-width: 0;
 }
 
 #sendButton {
@@ -31,3 +34,12 @@ form {
     height: 7dvh;
     object-fit: contain;
 }
+
+#modelSelector {
+    margin: auto 1dvh auto 0;
+    padding: 0.5dvh;
+    flex-shrink: 0;
+}
+
+
+

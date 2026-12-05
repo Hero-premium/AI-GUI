@@ -1,0 +1,7 @@
+import {MessageType} from "./message_type.js";
+
+export interface Message {
+    messageType: MessageType;
+    message: string;
+    toolName: string;
+}

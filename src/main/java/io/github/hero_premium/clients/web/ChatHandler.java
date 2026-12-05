@@ -19,7 +19,7 @@ public class ChatHandler extends TextWebSocketHandler {
     private final Server server;
     private volatile WebSocketSession session;
 
-    public ChatHandler(Server server) {
+    public ChatHandler(@NonNull Server server) {
         this.server = server;
         server.setSend(this::send);
     }
@@ -38,7 +38,7 @@ public class ChatHandler extends TextWebSocketHandler {
     @Override
     public void afterConnectionClosed(@NonNull WebSocketSession session, @NonNull CloseStatus status) {
         this.session = null;
-        if (!status.equals(CloseStatus.NORMAL))
+        if (!status.equals(CloseStatus.NORMAL) || !status.equals(CloseStatus.GOING_AWAY))
             LOGGER.error("something went wrong with the connection {}", status.getCode());
     }
 

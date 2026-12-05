@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
+    <meta charset="UTF-8" name="viewport" content="width=device-width, initial-scale=1">
     <title>AI GUI</title>
-    <script src="../dist/script.js" defer></script>
+    <script type="module" src="../dist/main.js" defer></script>
     <link rel="stylesheet" href="style.css">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
 </head>
 <body>
 <form id="message-form">
+    <select id="modelSelector" aria-label="model selector"></select>
     <textarea id="inputBox" aria-label="send message" placeholder="send message..."></textarea>
     <button id="sendButton">
         <img src="resources/send_button.png" alt="Send">
