@@ -1,5 +1,5 @@
 import {toAttach} from "./models_selector/model_selector.js";
-import {MessageType} from "./message_type.js";
+import {displayMessage} from "./message_displayer.js";
 import {Message} from "./message.js";
 import {showServerDown} from "./util.js";
 
@@ -49,36 +49,6 @@ function drainQueue(messageQueue: string[], socket: WebSocket) {
         socket.send(data);
     }
 }
-
-function displayMessage(message: Message) {
-    if (message == undefined) return console.error("No message, check the json scheme from server!");
-    switch (message.messageType) {
-        case MessageType.AI:
-            console.log(message.message);
-            break;
-        case MessageType.USER:
-            console.log(message.message);
-            break;
-        case MessageType.DONE_AI:
-            console.log(message.message);
-            break;
-        case MessageType.TOOL:
-            console.log(message.message);
-            break;
-        case MessageType.THINKING:
-            console.log(message.message);
-            break;
-        case MessageType.DONE_THINKING:
-            console.log(message.message);
-            break;
-        case MessageType.SYSTEM:
-            console.log(message.message);
-            break;
-        default:
-            console.error("unknown type " + message.messageType + " in message " + message.message);
-    }
-}
-
 async function onSubmit(event: SubmitEvent) {
     event.preventDefault();
     const toSend = getInputs();

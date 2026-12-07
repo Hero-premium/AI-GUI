@@ -28,11 +28,17 @@ public class Controller {
     @PostMapping("/setModel")
     @CrossOrigin(origins = "http://localhost:63342")
     public void setModel(@RequestBody String model) {
-        LOGGER.info("received {}", model);
+        LOGGER.debug("received {}", model);
         Program program = server.getProgram();
         if (!program.getAllAis().containsKey(model))
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "model not found");
         if (!program.setAi(model))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Model unavailable");
+    }
+
+    @GetMapping("/currentModel")
+    @CrossOrigin(origins = "http://localhost:63342")
+    public String getCurrentModel() {
+        return server.getProgram().getSelectedModel();
     }
 }

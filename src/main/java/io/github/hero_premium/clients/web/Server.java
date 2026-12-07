@@ -99,7 +99,7 @@ public class Server extends Client {
         }
 
         private static @NonNull ToSendMessage doneMessage(MessageType type, String message) {
-            return new ToSendMessage(type, message, null);
+            return new ToSendMessage(type, message);
         }
     }
 

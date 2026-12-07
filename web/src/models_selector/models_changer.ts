@@ -1,10 +1,13 @@
-import {getModelsSelector} from "./util.js";
+import {getModelsSelector, getSelectedModel} from "./util.js";
 import {showServerDown} from "../util.js";
 
-export function attachListener() {
+export async function attachListener() {
     const selector = getModelsSelector()
     if (selector == null) return;
     selector.addEventListener("change", onPress);
+    const currentModel = await getSelectedModel();
+    if (currentModel == null) return;
+    selector.value = currentModel;
 }
 
 async function onPress() {

@@ -181,4 +181,8 @@ public class Program {
     public Conversation newConversation(String title) {
         return conversationsManager.newConversation(title);
     }
+
+    public String getSelectedModel() {
+        return ai.modelName;
+    }
 }
