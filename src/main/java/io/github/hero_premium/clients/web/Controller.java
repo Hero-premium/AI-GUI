@@ -2,8 +2,6 @@ package io.github.hero_premium.clients.web;
 
 import io.github.hero_premium.program.Program;
 import io.github.hero_premium.util.Util;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
