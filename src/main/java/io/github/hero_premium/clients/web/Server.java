@@ -11,8 +11,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.SpringApplication;
 import org.springframework.web.socket.TextMessage;
 
+import java.io.IOException;
 import java.util.Objects;
-import java.util.function.Consumer;
 
 import static io.github.hero_premium.util.Util.gson;
 
@@ -34,7 +34,7 @@ public class Server extends Client {
     }
 
     // ChatHandler will put the send method here
-    private Consumer<TextMessage> send;
+    private IOConsumer<TextMessage> send;
 
     @Override
     public void displayUserMessage(@NotNull String message) {
@@ -72,10 +72,16 @@ public class Server extends Client {
     }
 
     private void send(ToSendMessage message) {
-        send.accept(new TextMessage(gson.toJson(message)));
+        try {
+            send.accept(new TextMessage(gson.toJson(message)));
+        } catch (ConnectionClosedException _) {
+            // NO-OP
+        } catch (IOException e) {
+            LOGGER.error("IO Error: ", e);
+        }
     }
 
-    public void setSend(Consumer<TextMessage> send) {
+    public void setSend(@NonNull IOConsumer<TextMessage> send) {
         if (this.send != null) throw new IllegalStateException("send already set");
         this.send = Objects.requireNonNull(send, "send must not be null");
     }

@@ -42,7 +42,8 @@ public class ChatHandler extends TextWebSocketHandler {
             LOGGER.error("something went wrong with the connection {}", status.getCode());
     }
 
-    public void send(WebSocketMessage<?> message) {
+    public void send(WebSocketMessage<?> message) throws ConnectionClosedException {
+        if (session == null || !session.isOpen()) throw new ConnectionClosedException();
         try {
             session.sendMessage(message);
         } catch (IOException e) {
