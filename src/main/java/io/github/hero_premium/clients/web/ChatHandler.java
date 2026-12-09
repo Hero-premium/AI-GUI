@@ -43,7 +43,11 @@ public class ChatHandler extends TextWebSocketHandler {
     }
 
     public void send(WebSocketMessage<?> message) throws ConnectionClosedException {
-        if (session == null || !session.isOpen()) throw new ConnectionClosedException();
+        if (session == null) {
+            throw new ConnectionClosedException("session is null");
+        } else if (!session.isOpen()) {
+            throw new ConnectionClosedException("session is not open");
+        }
         try {
             session.sendMessage(message);
         } catch (IOException e) {

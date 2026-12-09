@@ -190,4 +190,7 @@ public class Program {
         ai.interrupt();
     }
 
+    public boolean aiIsBusy() {
+        return ai.isBusy();
+    }
 }
