@@ -34,9 +34,9 @@ public class LocalAi {
 
     public final String modelName;
 
-    private volatile boolean interrupted = false;
-    private final AtomicReference<InputStreamReader> inputStreamReader = new AtomicReference<>();
-    private final AtomicBoolean isBusy = new AtomicBoolean(false);
+    private volatile transient boolean interrupted = false;
+    private final transient AtomicReference<InputStreamReader> inputStreamReader = new AtomicReference<>();
+    private final transient AtomicBoolean isBusy = new AtomicBoolean(false);
 
     protected LocalAi(String modelName) {
         this.modelName = Objects.requireNonNull(modelName, "modelName must not be null");

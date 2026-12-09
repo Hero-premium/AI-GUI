@@ -3,6 +3,7 @@ package io.github.hero_premium.clients;
 
 import io.github.hero_premium.program.Program;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
@@ -25,9 +26,10 @@ public abstract class Client {
     /**
      * this is to display the tools separately, typically above normal messages in a small box
      *
-     * @param message the name and the return of the tool
+     * @param toolName the name of the tool sending this reply
+     * @param message  the name and the return of the tool
      */
-    public abstract void displayToolsMessage(@NotNull String message);
+    public abstract void displayToolsMessage(@Nullable String toolName, @NotNull String message);
 
     /**
      * this is to display a message on the screen that was sent by the Ai/assistant
@@ -59,13 +61,13 @@ public abstract class Client {
      *
      * @param message a custom message to display
      */
-    public abstract void endLine(String message);
+    public abstract void endLine(@NotNull String message);
 
     /**
      *
      * @param message the chunk to display in the thinking box.
      */
-    public abstract void displayThinking(String message);
+    public abstract void displayThinking(@NotNull String message);
 
     /**
      * ends the line of thinking so new thinking calls appears on a separate line.
@@ -73,9 +75,8 @@ public abstract class Client {
     public abstract void endLineOfThinking();
 
 
-    public Client setProgram(@NotNull Program program) {
+    public void setProgram(@NotNull Program program) {
         this.program = Objects.requireNonNull(program, "program must not be null");
-        return this;
     }
 
     public Client getClient() {

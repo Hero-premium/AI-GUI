@@ -29,7 +29,7 @@ public class LocalAiRegistry {
 
     private static void mergeConfigs(Map<String, LocalAiStorer> map) {
         try {
-           ServiceLoader.load(LocalAi.class).stream().forEach(provider -> {
+            ServiceLoader.load(LocalAi.class).stream().forEach(provider -> {
                 try {
                     /*
                      * if ollama already provided the config class this means the class is available,
@@ -42,10 +42,12 @@ public class LocalAiRegistry {
                      * the overwrite is intentional in case someone wants one AI model config to be different.
                      */
                     LocalAi ai = provider.get();
-                    LOGGER.info("loaded {} from config", ai.modelName);
-                    boolean available = map.containsKey(ai.modelName);
-                    if (!available) LOGGER.warn("model config {} loaded with no real model in ollama", ai.modelName);
-                    map.put(ai.modelName, new LocalAiStorer(ai, available));
+                    String modelName = ai.modelName;
+                    LOGGER.info("loaded {} from config", modelName);
+
+                    boolean available = map.containsKey(modelName);
+                    if (!available) LOGGER.warn("model config {} loaded with no real model in ollama", modelName);
+                    map.put(modelName, new LocalAiStorer(ai, available));
                 } catch (ServiceConfigurationError e) {
                     LOGGER.error("Could not be loaded", e);
                 }

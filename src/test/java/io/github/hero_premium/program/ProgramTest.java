@@ -7,6 +7,7 @@ import io.github.hero_premium.clients.Client;
 import io.github.hero_premium.localais.LocalAi;
 import io.github.hero_premium.program.sqlite.Constants;
 import io.github.hero_premium.tools.ToolsInformation;
+import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
 
@@ -89,7 +90,7 @@ class ProgramTest {
         }
 
         @Override
-        public void displayToolsMessage(@NonNull String m) {
+        public void displayToolsMessage(@Nullable String toolName, @NonNull String m) {
             events.add("tool:" + m);
         }
 
@@ -109,11 +110,11 @@ class ProgramTest {
         }
 
         @Override
-        public void endLine(String message) {
+        public void endLine(@NonNull String message) {
         }
 
         @Override
-        public void displayThinking(String message) {
+        public void displayThinking(@NonNull String message) {
 
         }
 

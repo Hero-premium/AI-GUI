@@ -3,9 +3,12 @@ package io.github.hero_premium.clients;
 
 import io.github.hero_premium.program.Program;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 //FIXME double display bug
 //TODO make this compatible with streams
+@SuppressWarnings("unused")
 public class AiTalksToAi extends Client {
 
     public static final int MAX_TURNS = 100;
@@ -47,7 +50,7 @@ public class AiTalksToAi extends Client {
     }
 
     @Override
-    public void displayToolsMessage(@NotNull String message) {
+    public void displayToolsMessage(@Nullable String toolName, @NotNull String message) {
         IO.println("TOOL [ " + message + " ]");
     }
 
@@ -78,12 +81,12 @@ public class AiTalksToAi extends Client {
     }
 
     @Override
-    public void endLine(String message) {
+    public void endLine(@NonNull String message) {
         IO.println(message);
     }
 
     @Override
-    public void displayThinking(String message) {
+    public void displayThinking(@NonNull String message) {
 
     }
 

@@ -4,6 +4,7 @@ import io.github.hero_premium.Requests;
 import io.github.hero_premium.clients.Client;
 import io.github.hero_premium.localais.LocalAi;
 import io.github.hero_premium.program.conversations.Conversation;
+import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
 
@@ -35,7 +36,7 @@ class CommandsRegistryTest {
             }
 
             @Override
-            public void displayToolsMessage(@NonNull String message) {
+            public void displayToolsMessage(@Nullable String toolName, @NonNull String message) {
             }
 
             @Override
@@ -52,12 +53,12 @@ class CommandsRegistryTest {
             }
 
             @Override
-            public void endLine(String message) {
+            public void endLine(@NonNull String message) {
 
             }
 
             @Override
-            public void displayThinking(String message) {
+            public void displayThinking(@NonNull String message) {
 
             }
 

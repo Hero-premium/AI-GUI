@@ -3,6 +3,7 @@ package io.github.hero_premium.program.sqlite;
 import io.github.hero_premium.program.sqlite.schemes.TableScheme;
 import org.intellij.lang.annotations.Language;
 import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -10,13 +11,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-/**
- *
- * still under construction, don't call it
- */
+import static io.github.hero_premium.program.sqlite.Constants.DEFAULT_URL;
+
 public class SQLiteTable {
 
-    public static final String DEFAULT_URL = "jdbc:sqlite:sqlite.db";
     private static final Logger LOGGER = LoggerFactory.getLogger(SQLiteTable.class);
 
     @NotNull
@@ -60,11 +58,11 @@ public class SQLiteTable {
 
     private void save(@NotNull SQLiteConnection sqLiteConnection, @NotNull Map<TableScheme.Column, Object> toAddToColumns) {
         for (Map.Entry<TableScheme.Column, Object> columnsName : toAddToColumns.entrySet()) {
-            TableScheme.Column column = columnsName.getKey();
+            TableScheme.Column column = Objects.requireNonNull(columnsName.getKey());
             Object value = columnsName.getValue();
 
             if (!column.value().type.isInstance(value))
-                throw new IllegalArgumentException("value type " + value.getClass() + " is not the expected type" + column.value().type);
+                throw new IllegalArgumentException("value type " + (value == null ? "null" : value.getClass()) + " is not the expected type " + column.value().type);
 
             boolean noneMatch = tableScheme.columns.stream()
                     .noneMatch(columns -> columns.name().equals(column.name()));
@@ -75,7 +73,8 @@ public class SQLiteTable {
         sqLiteConnection.save(tableScheme.name, toAddToColumns);
     }
 
-    public <T> List<T> loadColumn(TableScheme.Column column, Class<T> type) {
+    public <T> List<T> loadColumn(TableScheme.@NonNull Column column, Class<T> type) {
+        Objects.requireNonNull(column, "column must not be null");
         if (column.value().type != type)
             throw new IllegalArgumentException(column.name() + " is " + column.value().type + ", not " + type);
         return ConnectionsPool.get(url)

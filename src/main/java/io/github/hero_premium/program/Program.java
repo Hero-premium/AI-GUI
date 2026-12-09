@@ -51,10 +51,11 @@ public class Program {
 
     public Program(@NotNull Client client, @Nullable LocalAi ai, @NotNull String sqlUrl) {
         Objects.requireNonNull(client, "client must not be null");
-        Client varClient = Objects.requireNonNull(client.getClient(), "client.getClient() must not return null");
-        this.client = Objects.requireNonNull(varClient.setProgram(this), "client.setProgram(Program) must not return null");
+        this.conversationsManager = new ConversationsManager(sqlUrl);
         this.ai = ai;
-        conversationsManager = new ConversationsManager(sqlUrl);
+        Client varClient = Objects.requireNonNull(client.getClient(), "client.getClient() must not return null");
+        this.client = varClient;
+        varClient.setProgram(this);
     }
 
     /**
@@ -134,7 +135,7 @@ public class Program {
         if (content == null) return;
         switch (message.role()) {
             case USER -> client.displayUserMessage(content);
-            case TOOL -> client.displayToolsMessage(content);
+            case TOOL -> client.displayToolsMessage(message.tool_name(), content);
             case ASSISTANT -> client.displayAIMessage(content);
             case SYSTEM, USER_FACING -> client.displaySystemMessage(content);
             default -> LOGGER.warn("switch in io.github.hero_premium.program.Program reached an unexpected case");
@@ -181,7 +182,12 @@ public class Program {
         return conversationsManager.newConversation(title);
     }
 
+    public String getSelectedModel() {
+        return ai.modelName;
+    }
+
     public void interruptAI() {
         ai.interrupt();
     }
+
 }

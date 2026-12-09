@@ -150,7 +150,7 @@ public final class Requests {
         }
 
         public int getEvalDurationInSeconds() {
-            return (int) (eval_duration / 1_000_000_000L);
+            return (int) (eval_duration() / 1_000_000_000L);
         }
     }
 
