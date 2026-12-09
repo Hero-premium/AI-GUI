@@ -3,7 +3,6 @@ import {displayMessage} from "./message_displayer.js";
 import {Message} from "./message.js";
 import {showServerDown} from "./util.js";
 
-
 export function sendMessage(toSend: string) {
 
     const socket = new WebSocket("ws://localhost:8080/chat");
@@ -49,6 +48,7 @@ function drainQueue(messageQueue: string[], socket: WebSocket) {
         socket.send(data);
     }
 }
+
 async function onSubmit(event: SubmitEvent) {
     event.preventDefault();
     const toSend = getInputs();
@@ -74,5 +74,9 @@ function attachNotification() {
 }
 
 
-attachNotification();
-toAttach();
+async function attachListeners() {
+    attachNotification();
+    await toAttach();
+}
+
+await attachListeners();
