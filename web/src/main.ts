@@ -1,10 +1,10 @@
 import {toAttach} from "./models_selector/model_selector.js";
 import {displayMessage} from "./message_displayer.js";
 import {Message} from "./message.js";
-import {showServerDown} from "./util.js";
+import {serverIsReady} from "./server_util/server_util.js";
 
 export function sendMessage(toSend: string) {
-
+    if (!serverIsReady) return;
     const socket = new WebSocket("ws://localhost:8080/chat");
     const messageQueue: string[] = [];
     try {
@@ -37,7 +37,6 @@ export function sendMessage(toSend: string) {
         }
     } catch (e) {
         console.error(e);
-        showServerDown(e)
     }
 }
 

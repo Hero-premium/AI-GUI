@@ -1,5 +1,5 @@
 import {getModelsSelector, getSelectedModel} from "./util.js";
-import {showServerDown} from "../util.js";
+import {serverIsReady} from "../server_util/server_util.js";
 
 export async function attachListener() {
     const selector = getModelsSelector()
@@ -11,6 +11,7 @@ export async function attachListener() {
 }
 
 async function onPress() {
+    if (!serverIsReady) return;
     const selector = getModelsSelector()
     if (selector == null) return;
     try {
@@ -22,6 +23,5 @@ async function onPress() {
         if (!res.ok) console.error("something went wrong " + res.statusText);
     } catch (e) {
         console.error(e);
-        showServerDown(e);
     }
 }

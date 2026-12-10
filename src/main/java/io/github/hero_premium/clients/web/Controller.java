@@ -13,6 +13,7 @@ import java.util.Objects;
 public class Controller {
 
     private final Server server;
+
     public Controller(Server server) {
         this.server = Objects.requireNonNull(server, "server must not be null");
     }
@@ -47,5 +48,14 @@ public class Controller {
     @GetMapping("/modelIsBusy")
     public boolean modelIsBusy() {
         return server.getProgram().aiIsBusy();
+    }
+
+    @GetMapping("/")
+    public ServerStatus check() {
+        // todo back this up
+        return new ServerStatus("Server is ready", true);
+    }
+
+    public record ServerStatus(String message, boolean ready) {
     }
 }
