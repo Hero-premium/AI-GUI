@@ -68,7 +68,7 @@ public class JavaFX extends Client {
 
     @Override
     public void displayToolsMessage(@Nullable String toolName, @NotNull String message) {
-        addChild("TOOLS [ " + message + " ]", Pos.CENTER_RIGHT);
+        addChild("TOOLS: " + toolName + " " + message, Pos.CENTER_RIGHT);
     }
 
     @Override

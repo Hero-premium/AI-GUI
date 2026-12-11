@@ -37,7 +37,7 @@ public class ScannerInput extends Client {
 
     @Override
     public void displayToolsMessage(@Nullable String toolName, @NotNull String message) {
-        IO.println("TOOLS [ " + toolName + message + " ]");
+        IO.println("TOOLS [ " + toolName + " " + message + " ]");
     }
 
     @Override
