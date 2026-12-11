@@ -3,8 +3,8 @@ import {displayMessage} from "./message_displayer.js";
 import {Message} from "./message.js";
 import {serverIsReady} from "./server_util/server_util.js";
 
-export function sendMessage(toSend: string) {
-    if (!serverIsReady) return;
+export async function sendMessage(toSend: string) {
+    if (!await serverIsReady()) return;
     const socket = new WebSocket("ws://localhost:8080/chat");
     const messageQueue: string[] = [];
     try {
@@ -52,7 +52,7 @@ async function onSubmit(event: SubmitEvent) {
     event.preventDefault();
     const toSend = getInputs();
     if (toSend == null) return console.error("inputBox not found or not a textarea");
-    sendMessage(toSend);
+    await sendMessage(toSend);
 }
 
 function getInputs(): string | null {

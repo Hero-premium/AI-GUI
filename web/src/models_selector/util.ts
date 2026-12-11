@@ -9,7 +9,7 @@ export function getModelsSelector() {
 }
 
 export async function getSelectedModel() {
-    if (!serverIsReady) return;
+    if (!await serverIsReady()) return;
     try {
         const res = await fetch("http://localhost:8080/currentModel");
         if (!res.ok) return console.error("failed to fetch " + res.statusText);

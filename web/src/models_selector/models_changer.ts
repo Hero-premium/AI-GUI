@@ -11,7 +11,7 @@ export async function attachListener() {
 }
 
 async function onPress() {
-    if (!serverIsReady) return;
+    if (!await serverIsReady()) return;
     const selector = getModelsSelector()
     if (selector == null) return;
     try {

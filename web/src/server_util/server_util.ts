@@ -1,17 +1,15 @@
 import {ServerStatus} from "./server_status.js";
 
 let showedError = false;
-export let serverIsReady = false;
-await poll();
 
+export async function serverIsReady() {
+    const serverStatus = await getServerStatus();
+    checkStatus(serverStatus)
+    return serverStatus;
+}
 
-setInterval(async () => {
-    await poll();
-}, 5000);
-
-
-function checkStatus() {
-    if (!serverIsReady) {
+function checkStatus(serverStatus: boolean) {
+    if (!serverStatus) {
         if (!showedError)
             alert("couldn't connect to the server, sure it's up?")
         showedError = true;
@@ -19,12 +17,6 @@ function checkStatus() {
         showedError = false;
     }
 }
-
-async function poll() {
-    serverIsReady = await getServerStatus();
-    checkStatus();
-}
-
 
 async function getServerStatus(): Promise<boolean> {
     try {

@@ -31,7 +31,7 @@ async function loadModels() {
 }
 
 async function getModelsFromServer(): Promise<Model | null> {
-    if (!serverIsReady) return null;
+    if (!await serverIsReady()) return null;
     try {
         const res = await fetch("http://localhost:8080/models");
         if (!res.ok) {
