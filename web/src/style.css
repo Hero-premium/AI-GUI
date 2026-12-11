@@ -16,7 +16,7 @@ body {
     padding-right: 3dvw;
 }
 
-form {
+#messageSending {
     flex: 1;
     min-width: 0;
 

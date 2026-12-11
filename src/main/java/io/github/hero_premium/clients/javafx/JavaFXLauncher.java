@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class JavaFXLauncher extends Application {
+
     private static final Logger LOGGER = LoggerFactory.getLogger(JavaFXLauncher.class);
     private volatile static JavaFX javaFX;
     private static final Object lock = new Object();

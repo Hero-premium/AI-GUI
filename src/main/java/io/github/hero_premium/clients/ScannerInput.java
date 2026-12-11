@@ -22,10 +22,11 @@ public class ScannerInput extends Client {
         displaySystemMessage("Thanks for using this application.");
     }
 
-    private void handleChat(String nextLine) {
+    private void handleChat(String message) {
         try {
-            program.chat(nextLine);
+            program.chat(message);
         } catch (Exception e) {
+            displaySystemMessage("something went wrong while generating this response");
             LOGGER.error("something went wrong", e);
         }
     }

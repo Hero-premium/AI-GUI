@@ -1,11 +1,8 @@
 import {serverIsReady} from "../server_util/server_util.js";
+import {getElement} from "../util/util";
 
 export function getModelsSelector() {
-    const selector = document.getElementById("modelSelector") as HTMLSelectElement;
-    if (selector != null) return selector;
-    console.error("message form not found.");
-    alert("bug :(");
-    return null;
+    return getElement("modelSelector", HTMLSelectElement);
 }
 
 export async function getSelectedModel() {
