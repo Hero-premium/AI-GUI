@@ -1,0 +1,53 @@
+#messages {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-direction: column;
+
+    padding: 1dvh;
+    max-width: 20cm;
+}
+
+.rightDiv {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.leftDiv {
+    width: 100%;
+    display: flex;
+    justify-content: flex-start;
+}
+
+.userBubble {
+    color: white;
+    font: inherit;
+    font-size: 1.1rem;
+}
+
+.thinkingBubble {
+    color: rgb(128 128 128 / 0.8);
+    font: inherit;
+    font-size: 1.1rem;
+}
+
+.aiBubble {
+    color: white;
+    font: inherit;
+    font-size: 1.1rem;
+}
+
+.systemBubble {
+    color: red;
+    font: inherit;
+    font-size: 1.1rem;
+}
+
+.toolBubble {
+    color: rgb(128 128 128 / 0.9);
+    font: inherit;
+    font-size: 1.1rem;
+}
+

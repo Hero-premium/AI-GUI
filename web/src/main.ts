@@ -1,5 +1,5 @@
 import {toAttach} from "./models_selector/model_selector.js";
-import {displayMessage} from "./message_display/message_displayer.js";
+import {displayMessage, displayUserMessage} from "./message_display/message_displayer.js";
 import {Message} from "./message_display/message.js";
 import {serverIsReady} from "./server_util/server_util.js";
 import {attach} from "./message_sending/submission.js";

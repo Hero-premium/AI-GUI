@@ -1,5 +1,9 @@
 import {Message} from "./message.js";
 import {MessageType} from "./message_type.js";
+import {getMessagesDiv} from "./util.js";
+
+let aiBubble: HTMLHeadingElement | null;
+let thinkingBubble: HTMLHeadingElement | null;
 
 export function displayMessage(message: Message) {
     if (message == undefined) return console.error("No message, check the json scheme from server!");
@@ -38,6 +42,15 @@ export function displayMessage(message: Message) {
  * @param message the thing to display
  */
 function displayUserMessage(message: string) {
+    const mainDiv = getMessagesDiv();
+    if (mainDiv == null) return;
+    const div = document.createElement("div");
+    div.className = "rightDiv";
+    const bubble = document.createElement("h1")
+    bubble.className = "userBubble"
+    bubble.textContent = message;
+    div.appendChild(bubble);
+    mainDiv.appendChild(div);
 }
 
 /**
@@ -48,6 +61,16 @@ function displayUserMessage(message: string) {
  */
 function displayToolsMessage(toolName: string | null, message: string) {
     if (toolName == null) toolName = "unknown";
+    const mainDiv = getMessagesDiv();
+    if (mainDiv == null) return;
+    const toolBubble = document.createElement("h1");
+    toolBubble.className = "toolBubble";
+    toolBubble.textContent = toolName + " " + message;
+    const div = document.createElement("div");
+    div.className = "leftDiv"
+    mainDiv.appendChild(div);
+    div.appendChild(toolBubble);
+
 }
 
 /**
@@ -56,6 +79,17 @@ function displayToolsMessage(toolName: string | null, message: string) {
  * @param message the thing to display
  */
 function displayAIMessage(message: string) {
+    const mainDiv = getMessagesDiv();
+    if (mainDiv == null) return;
+    const div = document.createElement("div");
+    div.className = "leftDiv"
+    if (aiBubble == null) {
+        aiBubble = document.createElement("h1");
+        aiBubble.className = "aiBubble";
+    }
+    aiBubble.textContent = aiBubble.textContent + message;
+    div.appendChild(aiBubble);
+    mainDiv.appendChild(div);
 }
 
 /**
@@ -64,6 +98,12 @@ function displayAIMessage(message: string) {
  * @param message the thing to display
  */
 function displaySystemMessage(message: string) {
+    const mainDiv = getMessagesDiv();
+    if (mainDiv == null) return;
+    const systemBubble = document.createElement("h1");
+    systemBubble.className = "thinkingBubble";
+    systemBubble.textContent = message;
+    mainDiv.appendChild(systemBubble);
 }
 
 /**
@@ -72,6 +112,8 @@ function displaySystemMessage(message: string) {
  * @param message a custom message to display
  */
 function endLine(message: string) {
+    // todo don't ignore message
+    aiBubble = null;
 }
 
 /**
@@ -79,11 +121,23 @@ function endLine(message: string) {
  * @param message the chunk to display in the thinking box.
  */
 function displayThinking(message: string) {
+    const mainDiv = getMessagesDiv();
+    if (mainDiv == null) return;
+    const div = document.createElement("div");
+    div.className = "leftDiv"
+    if (thinkingBubble == null) {
+        thinkingBubble = document.createElement("h1");
+        thinkingBubble.className = "thinkingBubble";
+    }
+    thinkingBubble.textContent = thinkingBubble.textContent + message;
+    div.appendChild(thinkingBubble);
+    mainDiv.appendChild(div);
 }
 
 /**
  * ends the line of thinking so new thinking calls appears on a separate line.
  */
 function endLineOfThinking() {
+    thinkingBubble = null;
 }
 
