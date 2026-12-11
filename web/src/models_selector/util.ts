@@ -1,5 +1,5 @@
 import {serverIsReady} from "../server_util/server_util.js";
-import {getElement} from "../util/util";
+import {getElement} from "../util/util.js";
 
 export function getModelsSelector() {
     return getElement("modelSelector", HTMLSelectElement);
