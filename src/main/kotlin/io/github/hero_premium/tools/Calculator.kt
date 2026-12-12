@@ -9,7 +9,7 @@ class Calculator :
         "Calculator",
         """
             this tool can help you with math, from basic math to complex problems, always use it for anything involving math,
-             and do not use it for anything the user does it mention math in for
+             and do not use it for anything the user doesn't mention math in for
             """,
         Param("expression", PropertyType.STRING, "the expression you wish to calculate", true)
     ) {
