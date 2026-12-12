@@ -81,15 +81,15 @@ function displayToolsMessage(toolName: string | null, message: string) {
 function displayAIMessage(message: string) {
     const mainDiv = getMessagesDiv();
     if (mainDiv == null) return;
-    const div = document.createElement("div");
-    div.className = "leftDiv"
     if (aiBubble == null) {
         aiBubble = document.createElement("h1");
         aiBubble.className = "aiBubble";
+        const div = document.createElement("div");
+        div.className = "leftDiv"
+        div.appendChild(aiBubble);
+        mainDiv.appendChild(div);
     }
     aiBubble.textContent = aiBubble.textContent + message;
-    div.appendChild(aiBubble);
-    mainDiv.appendChild(div);
 }
 
 /**
@@ -101,7 +101,7 @@ function displaySystemMessage(message: string) {
     const mainDiv = getMessagesDiv();
     if (mainDiv == null) return;
     const systemBubble = document.createElement("h1");
-    systemBubble.className = "thinkingBubble";
+    systemBubble.className = "systemBubble";
     systemBubble.textContent = message;
     mainDiv.appendChild(systemBubble);
 }
@@ -123,15 +123,15 @@ function endLine(message: string) {
 function displayThinking(message: string) {
     const mainDiv = getMessagesDiv();
     if (mainDiv == null) return;
-    const div = document.createElement("div");
-    div.className = "leftDiv"
     if (thinkingBubble == null) {
         thinkingBubble = document.createElement("h1");
         thinkingBubble.className = "thinkingBubble";
+        const div = document.createElement("div");
+        div.className = "leftDiv"
+        div.appendChild(thinkingBubble);
+        mainDiv.appendChild(div);
     }
     thinkingBubble.textContent = thinkingBubble.textContent + message;
-    div.appendChild(thinkingBubble);
-    mainDiv.appendChild(div);
 }
 
 /**
