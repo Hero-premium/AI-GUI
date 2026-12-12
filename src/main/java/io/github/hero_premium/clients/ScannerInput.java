@@ -23,6 +23,7 @@ public class ScannerInput extends Client {
     }
 
     private void handleChat(String message) {
+        displayUserMessage(message);
         try {
             program.chat(message);
         } catch (Exception e) {
@@ -33,6 +34,7 @@ public class ScannerInput extends Client {
 
     @Override
     public void displayUserMessage(@NotNull String message) {
+        if (message.isBlank()) return;
         IO.println("user: " + message);
     }
 

@@ -152,16 +152,6 @@ class ProgramTest {
     // ---------------------------------------------------------------
 
     @Test
-    void plainTurn_showsUserMessageThenAiReply() {
-        ai.thenReply("hello there");
-        program().chat("hi");
-
-        assertTrue(client.events.contains("user:hi"));
-        assertTrue(client.events.contains("ai:hello there"));
-        assertTrue(client.events.indexOf("user:hi") < client.events.indexOf("ai:hello there"));
-    }
-
-    @Test
     void plainTurn_aiReceivesUserMessage() {
         ai.thenReply("ok");
         program().chat("what's up");

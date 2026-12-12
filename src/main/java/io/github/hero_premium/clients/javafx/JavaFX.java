@@ -125,6 +125,8 @@ public class JavaFX extends Client {
     }
 
     private void sendAndDisplayText(String message) {
+        if (message.isBlank()) return;
+        displayUserMessage(message);
         Task<Void> task = new Task<>() {
             @Override
             protected @Nullable Void call() {
