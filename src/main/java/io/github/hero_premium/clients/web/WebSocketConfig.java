@@ -18,7 +18,6 @@ public class WebSocketConfig implements WebSocketConfigurer {
 
     @Override
     public void registerWebSocketHandlers(@NonNull WebSocketHandlerRegistry registry) {
-        registry.addHandler(handler, "/chat")
-                .setAllowedOrigins("http://localhost:63342");
+        registry.addHandler(handler, "/chat");
     }
 }

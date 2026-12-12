@@ -8,7 +8,7 @@ build/
 *.sqlite
 *.log.*
 *.log
-
+dist/
 ### IntelliJ IDEA ###
 .idea/
 *.iws

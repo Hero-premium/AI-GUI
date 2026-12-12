@@ -9,7 +9,6 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.Objects;
 
 @RestController
-@CrossOrigin(origins = "http://localhost:63342")
 public class Controller {
 
     private final Server server;

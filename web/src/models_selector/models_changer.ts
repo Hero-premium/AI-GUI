@@ -15,7 +15,7 @@ async function onPress() {
     const selector = getModelsSelector()
     if (selector == null) return;
     try {
-        const res = await fetch("http://localhost:8080/setModel", {
+        const res = await fetch("/setModel", {
             method: "POST",
             headers: {"Content-Type": "text/plain"},
             body: selector.value,
