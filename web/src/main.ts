@@ -5,6 +5,7 @@ import {serverIsReady} from "./server_util/server_util.js";
 import {attach} from "./message_sending/submission.js";
 
 export async function sendMessage(toSend: string) {
+    displayUserMessage(toSend);
     if (!await serverIsReady()) return;
     const socket = new WebSocket("ws://localhost:8080/chat");
     const messageQueue: string[] = [];

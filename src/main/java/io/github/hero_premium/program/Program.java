@@ -86,16 +86,16 @@ public class Program {
         }
     }
 
-    public void chat(String request) {
-        chat(new Message(Role.USER, request));
-    }
-
     /**
      * call this to chat with the AI, it handles tools and commands and queue
      *
      * @param message the message of what to tell the AI
      */
-    public void chat(@NotNull Message message) {
+    public void chat(String message) {
+        chat(new Message(Role.USER, message));
+    }
+
+    void chat(@NotNull Message message) {
         if (ai == null) {
             client.displaySystemMessage("""
                     chat is blocked until an available model is loaded, \
@@ -104,7 +104,6 @@ public class Program {
         }
         String content = message.content();
         if (content == null || content.isBlank()) return;
-        displayMessage(message);
 
         Conversation conversation = conversationsManager.getCurrentConversation();
         if (handleCommands(content, conversation)) return;
@@ -125,7 +124,11 @@ public class Program {
         displayMessage(requestOut.message());
         if (requestOut.done()) {
             client.endLine();
-            if (conversation.isQueued() && !ai.isBusy()) chat(conversation.getNext());
+            if (conversation.isQueued() && !ai.isBusy()) {
+                Message next = conversation.getNext();
+                displayMessage(next);
+                chat(next);
+            }
         }
     }
 
@@ -183,14 +186,15 @@ public class Program {
     }
 
     public String getSelectedModel() {
+        if (ai == null) return null;
         return ai.modelName;
     }
 
     public void interruptAI() {
-        ai.interrupt();
+        if (ai != null) ai.interrupt();
     }
 
     public boolean aiIsBusy() {
-        return ai.isBusy();
+        return ai != null && ai.isBusy();
     }
 }

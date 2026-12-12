@@ -6,7 +6,7 @@ export async function attachListener() {
     if (selector == null) return;
     selector.addEventListener("change", onPress);
     const currentModel = await getSelectedModel();
-    if (currentModel == null) return;
+    if (currentModel == null || currentModel == "") return;
     selector.value = currentModel;
 }
 

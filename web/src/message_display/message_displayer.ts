@@ -41,7 +41,7 @@ export function displayMessage(message: Message) {
  *
  * @param message the thing to display
  */
-function displayUserMessage(message: string) {
+export function displayUserMessage(message: string) {
     const mainDiv = getMessagesDiv();
     if (mainDiv == null) return;
     const div = document.createElement("div");
