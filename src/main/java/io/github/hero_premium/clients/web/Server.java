@@ -27,8 +27,8 @@ public class Server extends Client {
         springApplication.addInitializers(context ->
                 context.getBeanFactory().registerSingleton("server", this));
         springApplication.setHeadless(false);
-        springApplication.run();
-        LaunchHooks.launch();
+        var applicationContext = springApplication.run();
+        LaunchHooks.launch(applicationContext::close);
     }
 
     public Server() {
