@@ -38,7 +38,7 @@ public class ChatHandler extends TextWebSocketHandler {
     @Override
     public void afterConnectionClosed(@NonNull WebSocketSession session, @NonNull CloseStatus status) {
         this.session = null;
-        if (!status.equals(CloseStatus.NORMAL) || !status.equals(CloseStatus.GOING_AWAY))
+        if (!(status.equals(CloseStatus.NORMAL) || status.equals(CloseStatus.GOING_AWAY)))
             LOGGER.error("something went wrong with the connection {}", status.getCode());
     }
 
