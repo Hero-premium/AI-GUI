@@ -77,7 +77,7 @@ public final class CommandsRegistry {
         LOGGER.debug("looking for command {}", givenCommand);
         if (command == null) {
             LOGGER.debug("could not find command {}", givenCommand);
-            return List.of(new Requests.Message(Role.USER_FACING, "invalid command, use /getAllCommands for all commands"));
+            return List.of(new Requests.Message(Role.INFO, "invalid command, use /getAllCommands for all commands"));
         }
         LOGGER.debug("found {}", command);
         List<Requests.Message> messages = command.runCommand(conversation, client, parseCommand(command, givenCommand), ai);

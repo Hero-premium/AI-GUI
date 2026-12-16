@@ -39,11 +39,18 @@ public abstract class Client {
     public abstract void displayAIMessage(@NotNull String message);
 
     /**
-     * this is to display a message on the screen that was sent by the system
+     * this is to display a message on the screen that was sent by the system as an error
      *
      * @param message the thing to display
      */
-    public abstract void displaySystemMessage(@NotNull String message);
+    public abstract void displayErrorMessage(@NotNull String message);
+
+    /**
+     * this is to display a message on the screen that was sent by the system as an information
+     *
+     * @param message the thing to display
+     */
+    public abstract void displayInfoMessage(@NotNull String message);
 
     /**
      * used alongside streaming mode to indicate the end of a message,

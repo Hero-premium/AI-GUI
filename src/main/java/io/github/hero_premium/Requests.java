@@ -112,7 +112,7 @@ public final class Requests {
                 LOGGER.error(error);
             }
             if (message == null) {
-                message = new Message(Role.USER_FACING, "failed to generate a response");
+                message = new Message(Role.ERROR, "failed to generate a response");
             }
         }
 
@@ -137,7 +137,7 @@ public final class Requests {
             return new RequestOut(
                     model,
                     LocalDateTime.now().toString(),
-                    new Requests.Message(Role.USER_FACING, toDisplay),
+                    new Requests.Message(Role.ERROR, toDisplay),
                     true,
                     "failure",
                     0,

@@ -8,5 +8,6 @@ public enum Role {
     @SerializedName("assistant") ASSISTANT,
     @SerializedName("tool") TOOL,
     @SerializedName("system") SYSTEM,
-    USER_FACING
+    INFO,
+    ERROR
 }

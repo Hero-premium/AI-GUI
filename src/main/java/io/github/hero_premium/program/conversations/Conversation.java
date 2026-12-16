@@ -99,14 +99,19 @@ public class Conversation {
     private void saveMessage(@NotNull Message message) {
         Objects.requireNonNull(message, "message must not be null");
         if (message.role() == Role.USER_FACING) return;
+        if (isUserOnly(message.role())) return;
         messageList.add(message);
         sqlite.save(Map.of(sqlite.tableScheme.columns.get(1), Util.gson.toJson(Objects.requireNonNull(message))));
+    }
+
+    private static boolean isUserOnly(Role role) {
+        return role == Role.INFO || role == Role.ERROR;
     }
 
     private void saveAiMessage(@NotNull RequestOut request) {
         Objects.requireNonNull(request, "request must not be null");
         Role role = request.message().role();
-        if (role == Role.USER_FACING) return;
+        if (isUserOnly(role)) return;
         if (role != Role.ASSISTANT) {
             throw new IllegalArgumentException("messages in saveAiMessages must be sent by the ai");
         }

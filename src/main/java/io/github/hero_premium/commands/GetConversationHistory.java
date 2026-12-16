@@ -33,6 +33,6 @@ public class GetConversationHistory extends Command {
 
             client.displayAIMessage(content);
         }
-        return List.of(new Requests.Message(Role.USER_FACING, ""));
+        return List.of(new Requests.Message(Role.INFO, ""));
     }
 }

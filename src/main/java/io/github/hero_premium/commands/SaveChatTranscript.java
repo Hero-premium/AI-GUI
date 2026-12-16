@@ -33,6 +33,6 @@ public class SaveChatTranscript extends Command {
             result = "failed to create transcript";
             LOGGER.error(result, e);
         }
-        return List.of(new Requests.Message(Role.USER_FACING, result));
+        return List.of(new Requests.Message(Role.INFO, result));
     }
 }

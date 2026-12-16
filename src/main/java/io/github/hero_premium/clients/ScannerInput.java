@@ -19,7 +19,7 @@ public class ScannerInput extends Client {
         try (Scanner scanner = new Scanner(System.in)) {
             while (scanner.hasNextLine()) handleChat(scanner.nextLine());
         }
-        displaySystemMessage("Thanks for using this application.");
+        displayErrorMessage("Thanks for using this application.");
     }
 
     private void handleChat(String message) {
@@ -27,7 +27,7 @@ public class ScannerInput extends Client {
         try {
             program.chat(message);
         } catch (Exception e) {
-            displaySystemMessage("something went wrong while generating this response");
+            displayErrorMessage("something went wrong while generating this response");
             LOGGER.error("something went wrong", e);
         }
     }
@@ -49,8 +49,13 @@ public class ScannerInput extends Client {
     }
 
     @Override
-    public void displaySystemMessage(@NotNull String message) {
-        IO.println("system: " + message);
+    public void displayErrorMessage(@NotNull String message) {
+        IO.println("error: " + message);
+    }
+
+    @Override
+    public void displayInfoMessage(@NotNull String message) {
+        IO.println(message);
     }
 
     @Override

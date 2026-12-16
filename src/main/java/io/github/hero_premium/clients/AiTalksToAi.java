@@ -71,8 +71,13 @@ public class AiTalksToAi extends Client {
 
 
     @Override
-    public void displaySystemMessage(@NotNull String message) {
+    public void displayErrorMessage(@NotNull String message) {
         IO.println("SYSTEM [ " + message + " ]");
+    }
+
+    @Override
+    public void displayInfoMessage(@NotNull String message) {
+
     }
 
     @Override

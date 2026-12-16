@@ -7,6 +7,7 @@ import io.github.hero_premium.clients.Client;
 import io.github.hero_premium.localais.LocalAi;
 import io.github.hero_premium.program.sqlite.Constants;
 import io.github.hero_premium.tools.ToolsInformation;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
@@ -100,8 +101,13 @@ class ProgramTest {
         }
 
         @Override
-        public void displaySystemMessage(@NonNull String m) {
+        public void displayErrorMessage(@NonNull String m) {
             events.add("system:" + m);
+        }
+
+        @Override
+        public void displayInfoMessage(@NotNull String message) {
+
         }
 
         @Override

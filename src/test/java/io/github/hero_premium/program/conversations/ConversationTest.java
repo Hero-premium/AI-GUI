@@ -62,13 +62,13 @@ class ConversationTest {
 
         conversation = new Conversation("system", UUID.randomUUID(), Constants.TO_MEMORY_URL);
         conversation.chat(
-                List.of(msg(Role.USER_FACING, "sys"), msg(Role.USER, "hi")),
+                List.of(msg(Role.INFO, "sys"), msg(Role.USER, "hi")),
                 new FakeAi(),
                 _ -> {}
         );
 
         assertTrue(conversation.getMessages().stream()
-                .noneMatch(m -> m.role() == Role.USER_FACING));
+                .noneMatch(m -> m.role() == Role.INFO));
 
         conversation = new Conversation("thinking", UUID.randomUUID(), Constants.TO_MEMORY_URL);
         ai = new FakeAi();
@@ -82,7 +82,7 @@ class ConversationTest {
 
         conversation = new Conversation("error", UUID.randomUUID(), Constants.TO_MEMORY_URL);
         ai = new FakeAi();
-        ai.nextReply = msg(Role.USER_FACING, "ollama server is down");
+        ai.nextReply = msg(Role.INFO, "ollama server is down");
 
         conversation.chat(List.of(msg(Role.USER, "hi")), ai, _ -> {});
 

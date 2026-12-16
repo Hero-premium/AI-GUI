@@ -80,7 +80,7 @@ public class Program {
     public void launch() {
         client.launchApplication();
         if (ai == null) {
-            client.displaySystemMessage("""
+            client.displayErrorMessage("""
                     no AIs were loaded, please make sure ollama is up and have at least one installed model,\
                      then relaunch this application""");
         }
@@ -97,7 +97,7 @@ public class Program {
 
     void chat(@NotNull Message message) {
         if (ai == null) {
-            client.displaySystemMessage("""
+            client.displayErrorMessage("""
                     chat is blocked until an available model is loaded, \
                     please make sure ollama is up or install a model then try again""");
             return;
@@ -137,11 +137,15 @@ public class Program {
         String content = message.content();
         if (content == null) return;
         switch (message.role()) {
+            case null -> LOGGER.warn("message role is null, content: {}", content);
             case USER -> client.displayUserMessage(content);
             case TOOL -> client.displayToolsMessage(message.tool_name(), content);
             case ASSISTANT -> client.displayAIMessage(content);
-            case SYSTEM, USER_FACING -> client.displaySystemMessage(content);
-            default -> LOGGER.warn("switch in io.github.hero_premium.program.Program reached an unexpected case");
+            case INFO -> client.displayInfoMessage(content);
+            case ERROR -> client.displayErrorMessage(content);
+            case SYSTEM -> {
+                // nothing, SYSTEM is AI-facing only
+            }
         }
     }
 

@@ -27,8 +27,11 @@ export function displayMessage(message: Message) {
         case MessageType.DONE_THINKING:
             endLineOfThinking()
             break;
-        case MessageType.SYSTEM:
-            displaySystemMessage(messageContent)
+        case MessageType.ERROR:
+            displayErrorMessage(messageContent)
+            break;
+        case MessageType.INFO:
+            displayInfoMessage(messageContent)
             break;
         default:
             console.error("unknown type " + message.messageType + " in message " + messageContent);
@@ -97,11 +100,21 @@ function displayAIMessage(message: string) {
  *
  * @param message the thing to display
  */
-function displaySystemMessage(message: string) {
+function displayInfoMessage(message: string) {
     const mainDiv = getMessagesDiv();
     if (mainDiv == null) return;
     const systemBubble = document.createElement("h1");
     systemBubble.className = "systemBubble";
+    systemBubble.textContent = message;
+    mainDiv.appendChild(systemBubble);
+}
+
+function displayErrorMessage(message: string) {
+    // todo add special CSS and stuff
+    const mainDiv = getMessagesDiv();
+    if (mainDiv == null) return;
+    const systemBubble = document.createElement("p");
+    systemBubble.className = "bubble systemBubble";
     systemBubble.textContent = message;
     mainDiv.appendChild(systemBubble);
 }

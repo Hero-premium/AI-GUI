@@ -1,7 +1,8 @@
 export enum MessageType {
     USER = "USER",
     AI = "AI",
-    SYSTEM = "SYSTEM",
+    ERROR = "ERROR",
+    INFO = "INFO",
     THINKING = "THINKING",
     TOOL = "TOOL",
     DONE_THINKING = "DONE_THINKING",

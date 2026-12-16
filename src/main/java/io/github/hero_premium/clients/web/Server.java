@@ -1,8 +1,9 @@
 package io.github.hero_premium.clients.web;
 
 import io.github.hero_premium.clients.Client;
+import io.github.hero_premium.clients.ToSendMessage;
+import io.github.hero_premium.clients.web.sockets.ConnectionClosedException;
 import io.github.hero_premium.program.Program;
-import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
@@ -14,6 +15,7 @@ import org.springframework.web.socket.TextMessage;
 import java.io.IOException;
 import java.util.Objects;
 
+import static io.github.hero_premium.clients.ToSendMessage.*;
 import static io.github.hero_premium.util.Util.gson;
 
 
@@ -29,10 +31,6 @@ public class Server extends Client {
         springApplication.setHeadless(false);
         var applicationContext = springApplication.run();
         LaunchHooks.launch(applicationContext::close);
-    }
-
-    public Server() {
-        LOGGER.info("Server started...");
     }
 
     // ChatHandler will put the send method here
@@ -54,8 +52,13 @@ public class Server extends Client {
     }
 
     @Override
-    public void displaySystemMessage(@NotNull String message) {
-        send(new ToSendMessage(MessageType.SYSTEM, message));
+    public void displayErrorMessage(@NotNull String message) {
+        send(new ToSendMessage(MessageType.ERROR, message));
+    }
+
+    @Override
+    public void displayInfoMessage(@NotNull String message) {
+        send(new ToSendMessage(MessageType.INFO, message));
     }
 
     @Override
@@ -70,7 +73,7 @@ public class Server extends Client {
 
     @Override
     public void endLineOfThinking() {
-        send(ToSendMessage.doneThinking());
+        send(doneThinking());
     }
 
     private void send(ToSendMessage message) {
@@ -92,32 +95,4 @@ public class Server extends Client {
         return program;
     }
 
-    private record ToSendMessage(MessageType messageType, String message, @Nullable String toolName) {
-        private ToSendMessage(MessageType messageType, String message) {
-            this(messageType, message, null);
-        }
-
-        private static @NonNull ToSendMessage doneThinking() {
-            return doneMessage(MessageType.DONE_THINKING, null);
-        }
-
-        @Contract("_ -> new")
-        private static @NonNull ToSendMessage doneAi(String message) {
-            return doneMessage(MessageType.DONE_AI, message);
-        }
-
-        private static @NonNull ToSendMessage doneMessage(MessageType type, String message) {
-            return new ToSendMessage(type, message);
-        }
-    }
-
-    private enum MessageType {
-        USER,
-        AI,
-        SYSTEM,
-        THINKING,
-        TOOL,
-        DONE_THINKING,
-        DONE_AI
-    }
 }

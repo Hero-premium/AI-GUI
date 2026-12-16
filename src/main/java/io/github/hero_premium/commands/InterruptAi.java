@@ -22,6 +22,6 @@ public class InterruptAi extends Command {
             ai.interrupt();
             return null;
         }
-        return List.of(new Requests.Message(Role.USER_FACING, "ai is not thinking so it cannot be interrupted"));
+        return List.of(new Requests.Message(Role.INFO, "ai is not thinking so it cannot be interrupted"));
     }
 }

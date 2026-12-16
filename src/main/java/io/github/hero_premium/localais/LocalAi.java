@@ -123,7 +123,7 @@ public class LocalAi {
 
     private static void throwIfHasUserFacing(@NonNull List<Requests.Message> messages) {
         var userFacingList = messages.stream()
-                .filter(message -> message.role() == Role.USER_FACING)
+                .filter(message -> message.role() == Role.INFO || message.role() == Role.ERROR)
                 .toList();
         if (!userFacingList.isEmpty())
             throw new IllegalArgumentException("a user facing message must not reach the ai " + userFacingList);

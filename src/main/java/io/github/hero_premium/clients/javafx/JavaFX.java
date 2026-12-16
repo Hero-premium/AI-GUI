@@ -72,8 +72,13 @@ public class JavaFX extends Client {
     }
 
     @Override
-    public void displaySystemMessage(@NotNull String message) {
+    public void displayErrorMessage(@NotNull String message) {
         addChild("IMPORTANT: " + message.toUpperCase(Locale.ROOT), Pos.CENTER);
+    }
+
+    @Override
+    public void displayInfoMessage(@NotNull String message) {
+        displayErrorMessage(message); // I was about to make this properly, then I realized idc
     }
 
     @Override
@@ -136,7 +141,7 @@ public class JavaFX extends Client {
         };
         task.setOnFailed(_ -> {
             LOGGER.error("chat failed", task.getException());
-            displaySystemMessage("something went wrong while generating this message");
+            displayErrorMessage("something went wrong while generating this message");
         });
         Thread.startVirtualThread(task);
     }
