@@ -1,4 +1,4 @@
-package io.github.hero_premium.clients.web;
+package io.github.hero_premium.clients.web.sockets;
 
 import java.io.IOException;
 

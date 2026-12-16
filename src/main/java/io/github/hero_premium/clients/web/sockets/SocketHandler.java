@@ -1,5 +1,6 @@
-package io.github.hero_premium.clients.web;
+package io.github.hero_premium.clients.web.sockets;
 
+import io.github.hero_premium.clients.web.Server;
 import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,12 +15,13 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 
 @Component
-public class ChatHandler extends TextWebSocketHandler {
-    private static final Logger LOGGER = LoggerFactory.getLogger(ChatHandler.class);
+public class SocketHandler extends TextWebSocketHandler {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(SocketHandler.class);
     private final Server server;
     private volatile WebSocketSession session;
 
-    public ChatHandler(@NonNull Server server) {
+    public SocketHandler(@NonNull Server server) {
         this.server = server;
         server.setSend(this::send);
     }
@@ -38,8 +40,12 @@ public class ChatHandler extends TextWebSocketHandler {
     @Override
     public void afterConnectionClosed(@NonNull WebSocketSession session, @NonNull CloseStatus status) {
         this.session = null;
-        if (!(status.equals(CloseStatus.NORMAL) || status.equals(CloseStatus.GOING_AWAY)))
+        if (abnormal(status))
             LOGGER.error("something went wrong with the connection {}", status.getCode());
+    }
+
+    private boolean abnormal(@NonNull CloseStatus status) {
+        return !(status.equals(CloseStatus.NORMAL) || status.equals(CloseStatus.GOING_AWAY));
     }
 
     public void send(WebSocketMessage<?> message) throws ConnectionClosedException {

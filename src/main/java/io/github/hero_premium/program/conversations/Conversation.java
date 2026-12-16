@@ -98,7 +98,6 @@ public class Conversation {
 
     private void saveMessage(@NotNull Message message) {
         Objects.requireNonNull(message, "message must not be null");
-        if (message.role() == Role.USER_FACING) return;
         if (isUserOnly(message.role())) return;
         messageList.add(message);
         sqlite.save(Map.of(sqlite.tableScheme.columns.get(1), Util.gson.toJson(Objects.requireNonNull(message))));
