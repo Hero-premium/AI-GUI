@@ -22,24 +22,24 @@ class RequestsTest {
 
     @Test
     void noMessage() {
-        Requests.Message message = new Requests.Message(Role.USER_FACING, null, null, null, null);
+        Requests.Message message = new Requests.Message(Role.INFO, null, null, null, null);
         assertTrue(message.noContentOrToolCalls());
     }
     @Test
     void contentButNoToolCalls(){
-        Requests.Message message = new Requests.Message(Role.USER_FACING, "hi", null, null, null);
+        Requests.Message message = new Requests.Message(Role.INFO, "hi", null, null, null);
         assertFalse(message.noContentOrToolCalls());
     }
 
     @Test
     void noContentButWithToolCalls(){
-        Requests.Message message = new Requests.Message(Role.USER_FACING, null, null, List.of(new ToolsInformation.ToolCall("", null)), null);
+        Requests.Message message = new Requests.Message(Role.INFO, null, null, List.of(new ToolsInformation.ToolCall("", null)), null);
         assertFalse(message.noContentOrToolCalls());
     }
 
     @Test
     void noContentButNoToolCalls(){
-        Requests.Message message = new Requests.Message(Role.USER_FACING, "", null, List.of(), null);
+        Requests.Message message = new Requests.Message(Role.INFO, "", null, List.of(), null);
         assertTrue(message.noContentOrToolCalls());
     }
 }
