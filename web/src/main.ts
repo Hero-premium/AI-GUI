@@ -1,19 +1,7 @@
 import {toAttach} from "./models_selector/model_selector.js";
-import {displayMessage, displayUserMessage} from "./message_display/message_displayer.js";
-import {Message} from "./message_display/message.js";
-import {serverIsReady} from "./server_util/server_util.js";
 import {attach} from "./message_sending/submission.js";
-
-export async function sendMessage(toSend: string) {
-    displayUserMessage(toSend);
-    if (!await serverIsReady()) return;
-    const socket = new WebSocket("/chat");
-    const messageQueue: string[] = [];
-    try {
-        socket.onopen = () => {
-            console.log("Connected");
-            drainQueue(messageQueue, socket);
-        };
+import {loadMessages} from "./chat_handler/loader.js";
+import {openConnection} from "./server_util/sockets/sender.js";
 
         socket.onmessage = (event) => {
             displayMessage(JSON.parse(event.data) as Message);
@@ -55,4 +43,5 @@ async function attachListeners() {
     await toAttach();
 }
 
+await openConnection()
 await attachListeners();

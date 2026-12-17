@@ -1,5 +1,7 @@
-import {sendMessage} from "../main.js";
+import {sendMessage} from "../server_util/sockets/sender.js";
 import {getButton, getInputBox} from "./util.js";
+import {RequestType} from "../server_util/sockets/request_type.js";
+import {displayUserMessage} from "../message_display/message_displayer.js";
 
 export function attach() {
     onEnter()
@@ -20,7 +22,11 @@ async function onSubmit(event: Event) {
     event.preventDefault();
     const toSend = getInputs();
     if (toSend == null || toSend === "") return;
-    await sendMessage(toSend);
+    displayUserMessage(toSend);
+    await sendMessage({
+        requestType: RequestType.CHAT,
+        content: toSend,
+    });
 }
 
 function getInputs(): string | null {
