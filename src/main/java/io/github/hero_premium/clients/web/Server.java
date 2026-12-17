@@ -16,7 +16,6 @@ import java.io.IOException;
 import java.util.Objects;
 
 import static io.github.hero_premium.clients.ToSendMessage.*;
-import static io.github.hero_premium.util.Util.gson;
 
 
 public class Server extends Client {
@@ -43,7 +42,7 @@ public class Server extends Client {
 
     @Override
     public void displayToolsMessage(@Nullable String toolName, @NotNull String message) {
-        send(new ToSendMessage(MessageType.TOOL, message, toolName));
+        send(new ToSendMessage(MessageType.TOOL, message, toolName, null));
     }
 
     @Override
@@ -76,9 +75,9 @@ public class Server extends Client {
         send(doneThinking());
     }
 
-    private void send(ToSendMessage message) {
+    private void send(@NonNull ToSendMessage message) {
         try {
-            send.accept(new TextMessage(gson.toJson(message)));
+            send.accept(new TextMessage(message.toJson()));
         } catch (ConnectionClosedException _) {
             // NO-OP
         } catch (IOException e) {

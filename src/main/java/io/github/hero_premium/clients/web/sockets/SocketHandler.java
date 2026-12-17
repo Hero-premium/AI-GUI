@@ -40,11 +40,11 @@ public class SocketHandler extends TextWebSocketHandler {
     @Override
     public void afterConnectionClosed(@NonNull WebSocketSession session, @NonNull CloseStatus status) {
         this.session = null;
-        if (abnormal(status))
+        if (abnormalCloseStatus(status))
             LOGGER.error("something went wrong with the connection {}", status.getCode());
     }
 
-    private boolean abnormal(@NonNull CloseStatus status) {
+    private static boolean abnormalCloseStatus(@NonNull CloseStatus status) {
         return !(status.equals(CloseStatus.NORMAL) || status.equals(CloseStatus.GOING_AWAY));
     }
 
