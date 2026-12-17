@@ -15,7 +15,8 @@ import org.springframework.web.socket.TextMessage;
 import java.io.IOException;
 import java.util.Objects;
 
-import static io.github.hero_premium.clients.ToSendMessage.*;
+import static io.github.hero_premium.clients.ToSendMessage.MessageType;
+import static io.github.hero_premium.clients.ToSendMessage.doneThinking;
 
 
 public class Server extends Client {
@@ -73,6 +74,11 @@ public class Server extends Client {
     @Override
     public void endLineOfThinking() {
         send(doneThinking());
+    }
+
+    @Override
+    public void endLine() {
+        endLine("");
     }
 
     private void send(@NonNull ToSendMessage message) {
