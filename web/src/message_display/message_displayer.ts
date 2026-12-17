@@ -25,7 +25,7 @@ export function displayMessage(message: Message) {
             displayThinking(messageContent)
             break;
         case MessageType.DONE_THINKING:
-            endLineOfThinking()
+            endLineOfThinking();
             break;
         case MessageType.ERROR:
             displayErrorMessage(messageContent)

@@ -11,7 +11,7 @@ export function handleChatSocket(socket: WebSocket, onOpen: (() => void) | null)
     socket.onmessage = (event) => {
         const parse = JSON.parse(event.data) as Message;
         if (parse.error != null) console.error(parse.error);
-        if (parse.message != null) displayMessage(parse);
+        displayMessage(parse);
     };
 
     socket.onclose = () => {
