@@ -5,9 +5,13 @@ import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
-public record ToSendMessage(MessageType messageType, String message, @Nullable String toolName) {
+public record ToSendMessage(MessageType messageType, String message, @Nullable String toolName, String error) {
     public ToSendMessage(MessageType messageType, String message) {
-        this(messageType, message, null);
+        this(messageType, message, null, null);
+    }
+
+    public ToSendMessage(String error) {
+        this(null, null, null, error);
     }
 
     public String toJson() {
@@ -23,7 +27,7 @@ public record ToSendMessage(MessageType messageType, String message, @Nullable S
         return doneMessage(MessageType.DONE_AI, message);
     }
 
-    static @NonNull ToSendMessage doneMessage(MessageType type, String message) {
+    public static @NonNull ToSendMessage doneMessage(MessageType type, String message) {
         return new ToSendMessage(type, message);
     }
 
