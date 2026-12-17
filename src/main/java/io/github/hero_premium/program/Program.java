@@ -214,7 +214,6 @@ public class Program {
                     return !(content == null || content.isBlank());
                 })
                 .forEach(message -> {
-                    LOGGER.info("loaded {}", message);
                     displayMessage(message);
                     if (message.role() == Role.ASSISTANT) client.endLine();
                 });
