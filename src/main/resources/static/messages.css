@@ -1,53 +1,56 @@
 #messages {
-    width: 100%;
     display: flex;
-    justify-content: flex-end;
-    align-items: center;
     flex-direction: column;
-
-    padding: 1dvh;
+    padding-bottom: 0.5dvh;
     max-width: 20cm;
+    width: 100%;
+    margin: 0;
 }
 
-.rightDiv {
-    width: 100%;
-    display: flex;
-    justify-content: flex-end;
-}
+.bubble {
+    margin: 0 0 8px;
+    font: inherit;
+    font-size: 1.1rem;
+    background-color: #1b1a1a;
 
-.leftDiv {
-    width: 100%;
-    display: flex;
-    justify-content: flex-start;
+    border-width: 1px;
+    border-style: solid;
+    border-color: black;
+    border-radius: 0.5rem;
+
+    padding: 5px;
+    white-space: pre-wrap;
 }
 
 .userBubble {
+    max-width: 60%;
+    align-self: flex-end;
     color: white;
-    font: inherit;
-    font-size: 1.1rem;
 }
 
 .thinkingBubble {
+    align-self: flex-start;
     color: rgb(128 128 128 / 0.8);
-    font: inherit;
-    font-size: 1.1rem;
 }
 
 .aiBubble {
+    align-self: flex-start;
     color: white;
-    font: inherit;
-    font-size: 1.1rem;
 }
 
-.systemBubble {
-    color: red;
-    font: inherit;
-    font-size: 1.1rem;
+.errorBubble {
+    align-self: center;
+    color: rgb(255 0 0 / 0.66);
+}
+
+.infoBubble {
+    align-self: center;
+    color: #b9a8c4;
 }
 
 .toolBubble {
+    align-self: flex-start;
     color: rgb(128 128 128 / 0.9);
-    font: inherit;
-    font-size: 1.1rem;
+    /* future me, make sure to keep this below .bubble */
+    background-color: rgb(10 10 10 / 0.82);
 }
-

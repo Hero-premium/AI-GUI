@@ -2,8 +2,8 @@ import {Message} from "./message.js";
 import {MessageType} from "./message_type.js";
 import {getMessagesDiv} from "./util.js";
 
-let aiBubble: HTMLHeadingElement | null;
-let thinkingBubble: HTMLHeadingElement | null;
+let aiBubble: HTMLParagraphElement | null;
+let thinkingBubble: HTMLParagraphElement | null;
 
 export function displayMessage(message: Message) {
     if (message == undefined) return console.error("No message, check the json scheme from server!");
@@ -47,13 +47,10 @@ export function displayMessage(message: Message) {
 export function displayUserMessage(message: string) {
     const mainDiv = getMessagesDiv();
     if (mainDiv == null) return;
-    const div = document.createElement("div");
-    div.className = "rightDiv";
-    const bubble = document.createElement("h1")
-    bubble.className = "userBubble"
+    const bubble = document.createElement("p")
+    bubble.className = "bubble userBubble"
     bubble.textContent = message;
-    div.appendChild(bubble);
-    mainDiv.appendChild(div);
+    mainDiv.appendChild(bubble);
 }
 
 /**
@@ -66,14 +63,10 @@ function displayToolsMessage(toolName: string | null, message: string) {
     if (toolName == null) toolName = "unknown";
     const mainDiv = getMessagesDiv();
     if (mainDiv == null) return;
-    const toolBubble = document.createElement("h1");
-    toolBubble.className = "toolBubble";
+    const toolBubble = document.createElement("p");
+    toolBubble.className = "bubble toolBubble";
     toolBubble.textContent = toolName + " " + message;
-    const div = document.createElement("div");
-    div.className = "leftDiv"
-    mainDiv.appendChild(div);
-    div.appendChild(toolBubble);
-
+    mainDiv.appendChild(toolBubble);
 }
 
 /**
@@ -85,12 +78,9 @@ function displayAIMessage(message: string) {
     const mainDiv = getMessagesDiv();
     if (mainDiv == null) return;
     if (aiBubble == null) {
-        aiBubble = document.createElement("h1");
-        aiBubble.className = "aiBubble";
-        const div = document.createElement("div");
-        div.className = "leftDiv"
-        div.appendChild(aiBubble);
-        mainDiv.appendChild(div);
+        aiBubble = document.createElement("p");
+        aiBubble.className = "bubble aiBubble";
+        mainDiv.appendChild(aiBubble);
     }
     aiBubble.textContent = aiBubble.textContent + message;
 }
@@ -103,18 +93,17 @@ function displayAIMessage(message: string) {
 function displayInfoMessage(message: string) {
     const mainDiv = getMessagesDiv();
     if (mainDiv == null) return;
-    const systemBubble = document.createElement("h1");
-    systemBubble.className = "systemBubble";
+    const systemBubble = document.createElement("p");
+    systemBubble.className = "bubble infoBubble";
     systemBubble.textContent = message;
     mainDiv.appendChild(systemBubble);
 }
 
 function displayErrorMessage(message: string) {
-    // todo add special CSS and stuff
     const mainDiv = getMessagesDiv();
     if (mainDiv == null) return;
     const systemBubble = document.createElement("p");
-    systemBubble.className = "bubble systemBubble";
+    systemBubble.className = "bubble errorBubble";
     systemBubble.textContent = message;
     mainDiv.appendChild(systemBubble);
 }
@@ -125,8 +114,14 @@ function displayErrorMessage(message: string) {
  * @param message a custom message to display
  */
 function endLine(message: string) {
-    // todo don't ignore message
     aiBubble = null;
+    if (message === "") return;
+    const mainDiv = getMessagesDiv();
+    if (mainDiv == null) return;
+    const bubble = document.createElement("p");
+    bubble.className = "bubble aiBubble";
+    bubble.textContent = message;
+    mainDiv.appendChild(bubble);
 }
 
 /**
@@ -137,12 +132,9 @@ function displayThinking(message: string) {
     const mainDiv = getMessagesDiv();
     if (mainDiv == null) return;
     if (thinkingBubble == null) {
-        thinkingBubble = document.createElement("h1");
-        thinkingBubble.className = "thinkingBubble";
-        const div = document.createElement("div");
-        div.className = "leftDiv"
-        div.appendChild(thinkingBubble);
-        mainDiv.appendChild(div);
+        thinkingBubble = document.createElement("p");
+        thinkingBubble.className = "bubble thinkingBubble";
+        mainDiv.appendChild(thinkingBubble);
     }
     thinkingBubble.textContent = thinkingBubble.textContent + message;
 }

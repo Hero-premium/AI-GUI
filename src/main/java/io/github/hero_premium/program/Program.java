@@ -204,7 +204,6 @@ public class Program {
     }
 
     public void loadMessages() {
-        LOGGER.info("about to load messages");
         conversationsManager.getCurrentConversation()
                 .getMessagesHistory()
                 .stream()
