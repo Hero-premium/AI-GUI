@@ -19,6 +19,7 @@ import org.slf4j.LoggerFactory;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 public class Program {
 
@@ -200,5 +201,22 @@ public class Program {
 
     public boolean aiIsBusy() {
         return ai != null && ai.isBusy();
+    }
+
+    public void loadMessages() {
+        LOGGER.info("about to load messages");
+        conversationsManager.getCurrentConversation()
+                .getMessagesHistory()
+                .stream()
+                .filter(message -> message.role() != Role.SYSTEM)
+                .filter(message -> {
+                    String content = message.content();
+                    return !(content == null || content.isBlank());
+                })
+                .forEach(message -> {
+                    LOGGER.info("loaded {}", message);
+                    displayMessage(message);
+                    if (message.role() == Role.ASSISTANT) client.endLine();
+                });
     }
 }

@@ -38,6 +38,12 @@ public class Conversation {
     private final RequestOutBuilder requestOutBuilder = new RequestOutBuilder();
     private final Deque<Message> queue = new ArrayDeque<>();
     private final List<Message> messageList = new ArrayList<>();
+
+    /**
+     * this list will contain the messages
+     * that are never meant to be sent to the AI or saved to db, but are needed for display
+     */
+    private final List<Message> messagesHistory = new ArrayList<>();
     @NotNull
     public final UUID uuid;
     @NotNull
@@ -98,6 +104,7 @@ public class Conversation {
 
     private void saveMessage(@NotNull Message message) {
         Objects.requireNonNull(message, "message must not be null");
+        messagesHistory.add(message);
         if (isUserOnly(message.role())) return;
         messageList.add(message);
         sqlite.save(Map.of(sqlite.tableScheme.columns.get(1), Util.gson.toJson(Objects.requireNonNull(message))));
@@ -167,7 +174,7 @@ public class Conversation {
         this.title = Objects.requireNonNull(title, "title must not be null");
     }
 
-    public @NotNull String getTitle() {
-        return title;
+    public List<Message> getMessagesHistory() {
+        return List.copyOf(messagesHistory);
     }
 }
