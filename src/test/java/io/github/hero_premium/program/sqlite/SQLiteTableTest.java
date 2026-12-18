@@ -53,4 +53,45 @@ class SQLiteTableTest {
         assertThrows(IllegalArgumentException.class, () ->
                 sqLiteTable.loadColumn(sqLiteTable.tableScheme.columns.getFirst(), String.class));
     }
+
+    @Test
+    void dropsTable() {
+        SQLiteTable sqLiteTable = new SQLiteTable(TableScheme.tableBuilder()
+                .name("Test")
+                .column("ID", TableScheme.ColumnType.INTEGER)
+                .column("NAME", TableScheme.ColumnType.TEXT)
+                .build(), Constants.TO_MEMORY_URL);
+
+        sqLiteTable.dropTable();
+        try {
+            sqLiteTable.loadColumn(sqLiteTable.tableScheme.columns.get(1), String.class);
+            throw new AssertionError("Should have thrown exception");
+        } catch (RuntimeException e) {
+            assertEquals(org.sqlite.SQLiteException.class, e.getCause().getClass());
+        }
+    }
+
+    @Test
+    void deleteRow() {
+        SQLiteTable sqLiteTable = new SQLiteTable(TableScheme.tableBuilder()
+                .name("Test")
+                .column("ID", TableScheme.ColumnType.INTEGER)
+                .column("NAME", TableScheme.ColumnType.TEXT)
+                .build(), Constants.TO_MEMORY_URL);
+
+        List<TableScheme.Column> columns = sqLiteTable.tableScheme.columns;
+        sqLiteTable.save(Map.of(columns.getFirst(), 1L, columns.get(1), "hi!"));
+        sqLiteTable.save(Map.of(columns.getFirst(), 2L, columns.get(1), "bye!"));
+        List<Long> ids = sqLiteTable.loadColumn(sqLiteTable.tableScheme.columns.getFirst(), Long.class);
+        List<String> names = sqLiteTable.loadColumn(sqLiteTable.tableScheme.columns.get(1), String.class);
+        assertEquals(2, ids.size());
+        assertEquals(2, names.size());
+        sqLiteTable.deleteRow(columns.get(1), "hi!");
+        ids = sqLiteTable.loadColumn(columns.getFirst(), Long.class);
+        names = sqLiteTable.loadColumn(columns.get(1), String.class);
+        assertEquals(1, ids.size());
+        assertEquals(1, names.size());
+        assertEquals(2, ids.getFirst());
+        assertEquals("bye!", names.getFirst());
+    }
 }

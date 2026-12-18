@@ -1,7 +1,6 @@
 package io.github.hero_premium.program.sqlite;
 
 import io.github.hero_premium.program.sqlite.schemes.TableScheme;
-import org.intellij.lang.annotations.Language;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.UnmodifiableView;
 import org.jspecify.annotations.NonNull;
@@ -69,6 +68,14 @@ class SQLiteConnection {
         }
     }
 
+    synchronized <T> int deleteRow(String tableName, String columnName, T key) {
+        try (PreparedStatement statement = connection.prepareStatement("DELETE FROM %s WHERE %s = ? ".formatted(tableName, columnName))) {
+            statement.setObject(1, key);
+            return statement.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
 
     private static <T> @UnmodifiableView @NotNull List<T> getResults(Class<T> columnType, @NonNull ResultSet resultSet) throws SQLException {
         List<T> list = new ArrayList<>();
@@ -83,7 +90,7 @@ class SQLiteConnection {
                 .toArray(new String[0]);
     }
 
-    private static @NotNull @Language("sql") String getCommand(@NotNull String tableName, String @NotNull [] columns) {
+    private static @NotNull String getCommand(@NotNull String tableName, String @NotNull [] columns) {
         StringJoiner columnsNamesJoiner = new StringJoiner(", ", "(", ")");
         StringJoiner valuesJoiner = new StringJoiner(", ", "(", ")");
         for (String column : columns) {

@@ -1,8 +1,10 @@
 package io.github.hero_premium.program.sqlite;
 
 import io.github.hero_premium.program.sqlite.schemes.TableScheme;
+import io.github.hero_premium.program.sqlite.schemes.TableScheme.Column;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -47,35 +49,23 @@ public class SQLiteTable {
      * @throws IllegalArgumentException if the column passed does not exist in this table.
      * @throws IllegalArgumentException if the object type does not match the type of column you are adding to.
      */
-    public void save(Map<TableScheme.Column, Object> toAddToColumns) {
+    public void save(Map<Column, Object> toAddToColumns) {
+        Objects.requireNonNull(toAddToColumns, "columnsNames must not be null");
         ConnectionsPool.get(url).ifPresentOrElse(
-                connection -> save(connection,
-                        Objects.requireNonNull(toAddToColumns, "columnsNames must not be null")),
-                () -> LOGGER.error("this connection is closed, cannot save to table"));
+                connection -> {
+                    for (Map.Entry<Column, Object> columnsName : toAddToColumns.entrySet()) {
+                        Column column = columnsName.getKey();
+                        Object value = columnsName.getValue();
+                        verifyColumnAndType(column, value);
+                    }
+                    connection.save(tableScheme.name, toAddToColumns);
+                },
+                () -> LOGGER.error("this connection is closed, cannot save to table")
+        );
     }
 
-
-    private void save(@NotNull SQLiteConnection sqLiteConnection, @NotNull Map<TableScheme.Column, Object> toAddToColumns) {
-        for (Map.Entry<TableScheme.Column, Object> columnsName : toAddToColumns.entrySet()) {
-            TableScheme.Column column = Objects.requireNonNull(columnsName.getKey());
-            Object value = columnsName.getValue();
-
-            if (!column.value().type.isInstance(value))
-                throw new IllegalArgumentException("value type " + (value == null ? "null" : value.getClass()) + " is not the expected type " + column.value().type);
-
-            boolean noneMatch = tableScheme.columns.stream()
-                    .noneMatch(columns -> columns.name().equals(column.name()));
-            if (noneMatch)
-                throw new IllegalArgumentException("column  " + columnsName + " does not exist in this table");
-        }
-
-        sqLiteConnection.save(tableScheme.name, toAddToColumns);
-    }
-
-    public <T> List<T> loadColumn(TableScheme.@NonNull Column column, Class<T> type) {
-        Objects.requireNonNull(column, "column must not be null");
-        if (column.value().type != type)
-            throw new IllegalArgumentException(column.name() + " is " + column.value().type + ", not " + type);
+    public <T> List<T> loadColumn(@NonNull Column column, Class<T> type) {
+        verifyColumnAndType(column, type);
         return ConnectionsPool.get(url)
                 .map(connection -> connection.loadColumn(tableScheme.name, column.name(), type))
                 .orElseGet(() -> {
@@ -84,6 +74,26 @@ public class SQLiteTable {
                 });
     }
 
+    /**
+     * deletes the row if {@code column} have this value
+     *
+     * @param column the target column
+     * @param key    the thing to match for, must be the same as the column type
+     * @return true if something was removed, else false
+     * @throws IllegalArgumentException if {@code T} type does not match the column type
+     * @throws IllegalArgumentException if {@code column} isn't part of this table
+     */
+    public <T> boolean deleteRow(@NonNull Column column, @Nullable T key) {
+        verifyColumnAndType(column, key);
+        Integer changed = ConnectionsPool.get(url)
+                .map(connection -> connection.deleteRow(tableScheme.name, column.name(), key))
+                .orElse(0);
+        return changed != 0;
+    }
+
+    /**
+     * drops this table.
+     */
     public void dropTable() {
         ConnectionsPool.get(url).ifPresentOrElse(
                 connection -> connection.dropTable(tableScheme.name),
@@ -91,11 +101,22 @@ public class SQLiteTable {
         );
     }
 
-
     /**
      * closes all live connections, meant to be called before closing the application
      */
     public static void closeAll() {
         ConnectionsPool.closeAll();
+    }
+
+    private <T> void verifyColumnAndType(@NonNull Column column, T value) {
+        Objects.requireNonNull(column, "column must not be null");
+        // some methods use a Class<> for the check so we check for both
+        if (value instanceof Class<?> clazz) {
+            if (column.value().type != clazz)
+                throw new IllegalArgumentException("value type " + value + " is not the expected type " + column.value().type);
+        } else if (!column.value().type.isInstance(value))
+            throw new IllegalArgumentException("value type " + value + " is not the expected type " + column.value().type);
+        if (!tableScheme.columns.contains(column))
+            throw new IllegalArgumentException("column " + column + " does not exist in this table");
     }
 }
