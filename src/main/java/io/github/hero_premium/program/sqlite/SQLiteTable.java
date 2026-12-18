@@ -83,10 +83,24 @@ public class SQLiteTable {
      * @throws IllegalArgumentException if {@code T} type does not match the column type
      * @throws IllegalArgumentException if {@code column} isn't part of this table
      */
-    public <T> boolean deleteRow(@NonNull Column column, @Nullable T key) {
+    public boolean deleteRow(@NonNull Column column, @Nullable Object key) {
         verifyColumnAndType(column, key);
         Integer changed = ConnectionsPool.get(url)
                 .map(connection -> connection.deleteRow(tableScheme.name, column.name(), key))
+                .orElse(0);
+        return changed != 0;
+    }
+
+
+    public boolean updateRow(Map<Column, Object> toUpdate, Column targetColumn, Object key) {
+        Objects.requireNonNull(toUpdate, "toUpdate must not be null");
+        if (toUpdate.isEmpty()) throw new IllegalArgumentException("toUpdate must not be empty");
+        verifyColumnAndType(targetColumn, key);
+        for (Map.Entry<Column, Object> columnsName : toUpdate.entrySet()) {
+            verifyColumnAndType(columnsName.getKey(), columnsName.getValue());
+        }
+        Integer changed = ConnectionsPool.get(url)
+                .map(connection -> connection.updateInRow(tableScheme.name, toUpdate, targetColumn.name(), key))
                 .orElse(0);
         return changed != 0;
     }
@@ -108,7 +122,7 @@ public class SQLiteTable {
         ConnectionsPool.closeAll();
     }
 
-    private <T> void verifyColumnAndType(@NonNull Column column, T value) {
+    private void verifyColumnAndType(@NonNull Column column, Object value) {
         Objects.requireNonNull(column, "column must not be null");
         // some methods use a Class<> for the check so we check for both
         if (value instanceof Class<?> clazz) {

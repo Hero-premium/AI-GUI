@@ -2,6 +2,7 @@ package io.github.hero_premium.program.sqlite;
 
 import io.github.hero_premium.program.sqlite.schemes.TableScheme;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Unmodifiable;
 import org.jetbrains.annotations.UnmodifiableView;
 import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
@@ -38,7 +39,7 @@ class SQLiteConnection {
     }
 
     synchronized void save(@NotNull String tableName, @NotNull Map<TableScheme.Column, Object> values) {
-        String command = getCommand(tableName, getColumnNames(values));
+        String command = getInsertCommand(tableName, getColumnNames(values.keySet()));
         LOGGER.debug(command);
         try (PreparedStatement ps = connection.prepareStatement(command)) {
             int i = 1;
@@ -68,9 +69,26 @@ class SQLiteConnection {
         }
     }
 
-    synchronized <T> int deleteRow(String tableName, String columnName, T key) {
+    synchronized int deleteRow(String tableName, String columnName, Object key) {
         try (PreparedStatement statement = connection.prepareStatement("DELETE FROM %s WHERE %s = ? ".formatted(tableName, columnName))) {
             statement.setObject(1, key);
+            return statement.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    synchronized int updateInRow(String tableName, @NotNull Map<TableScheme.Column, Object> toUpdate, String name, Object key) {
+        List<TableScheme.Column> columns = List.copyOf(toUpdate.keySet()); // copied to a list to preserve order
+        try (PreparedStatement statement = connection.prepareStatement(getUpdateCommand(tableName, getColumnNames(columns), name))) {
+            // starts at one because that's how sql work
+            int index = 1;
+            for (TableScheme.Column column : columns) {
+                // to get the item associated with that column, also to preserve order.
+                statement.setObject(index++, toUpdate.get(column));
+            }
+            // sets the column condition here, reuse index because index is the last '?' there
+            statement.setObject(index, key);
             return statement.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -83,14 +101,13 @@ class SQLiteConnection {
         return Collections.unmodifiableList(list);
     }
 
-    private static String @NotNull [] getColumnNames(@NotNull Map<TableScheme.Column, Object> values) {
-        return values.keySet().stream()
+    private static @NonNull @Unmodifiable List<String> getColumnNames(@NotNull Collection<TableScheme.Column> values) {
+        return values.stream()
                 .map(TableScheme.Column::name)
-                .toList()
-                .toArray(new String[0]);
+                .toList();
     }
 
-    private static @NotNull String getCommand(@NotNull String tableName, String @NotNull [] columns) {
+    private static @NotNull String getInsertCommand(@NotNull String tableName, @NonNull List<String> columns) {
         StringJoiner columnsNamesJoiner = new StringJoiner(", ", "(", ")");
         StringJoiner valuesJoiner = new StringJoiner(", ", "(", ")");
         for (String column : columns) {
@@ -98,5 +115,15 @@ class SQLiteConnection {
             valuesJoiner.add("?");
         }
         return "INSERT INTO %s %s VALUES %s".formatted(tableName, columnsNamesJoiner, valuesJoiner);
+    }
+
+    private static @NonNull String getUpdateCommand(String tableName, @NotNull List<String> columnsNames, String name) {
+        StringJoiner columnsNamesJoiner = new StringJoiner(", ", "(", ")");
+        StringJoiner valuesJoiner = new StringJoiner(", ", "(", ")");
+        for (String columnName : columnsNames) {
+            columnsNamesJoiner.add(columnName);
+            valuesJoiner.add("?");
+        }
+        return "UPDATE %s SET %s = %s WHERE %s = ? ".formatted(tableName, columnsNamesJoiner, valuesJoiner, name);
     }
 }
