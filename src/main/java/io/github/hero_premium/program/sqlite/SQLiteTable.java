@@ -1,7 +1,6 @@
 package io.github.hero_premium.program.sqlite;
 
 import io.github.hero_premium.program.sqlite.schemes.TableScheme;
-import org.intellij.lang.annotations.Language;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
@@ -82,16 +81,6 @@ public class SQLiteTable {
                 .orElseGet(() -> {
                     LOGGER.error("couldn't load column because connection was not found");
                     return List.of();
-                });
-    }
-
-
-    /// used for tests, temporarily, do not call
-    Object runAction(@NotNull @Language("sql") String sql) {
-        return ConnectionsPool.get(url).map(connection -> connection.runAction(sql))
-                .orElseGet(() -> {
-                    LOGGER.error("Connection not found");
-                    return null;
                 });
     }
 

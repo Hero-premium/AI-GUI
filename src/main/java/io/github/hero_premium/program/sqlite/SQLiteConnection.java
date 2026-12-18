@@ -3,6 +3,8 @@ package io.github.hero_premium.program.sqlite;
 import io.github.hero_premium.program.sqlite.schemes.TableScheme;
 import org.intellij.lang.annotations.Language;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.UnmodifiableView;
+import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -59,7 +61,7 @@ class SQLiteConnection {
         }
     }
 
-    private static <T> @NotNull List<T> getResults(Class<T> columnType, ResultSet resultSet) throws SQLException {
+    private static <T> @UnmodifiableView @NotNull List<T> getResults(Class<T> columnType, @NonNull ResultSet resultSet) throws SQLException {
         List<T> list = new ArrayList<>();
         while (resultSet.next()) list.add(resultSet.getObject(1, columnType));
         return Collections.unmodifiableList(list);
@@ -80,13 +82,5 @@ class SQLiteConnection {
             valuesJoiner.add("?");
         }
         return "INSERT INTO %s %s VALUES %s".formatted(tableName, columnsNamesJoiner, valuesJoiner);
-    }
-
-    synchronized Object runAction(@Language("sql") String sql) {
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            return statement.executeQuery().getObject(1);
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
     }
 }
