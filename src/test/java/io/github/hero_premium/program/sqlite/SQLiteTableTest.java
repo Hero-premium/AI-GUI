@@ -93,5 +93,7 @@ class SQLiteTableTest {
         assertEquals(1, names.size());
         assertEquals(2, ids.getFirst());
         assertEquals("bye!", names.getFirst());
+        // so tests don't conflict with each others
+        dropsTable();
     }
 }
