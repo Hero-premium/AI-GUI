@@ -79,10 +79,18 @@ public class SQLiteTable {
         return ConnectionsPool.get(url)
                 .map(connection -> connection.loadColumn(tableScheme.name, column.name(), type))
                 .orElseGet(() -> {
-                    LOGGER.error("couldn't load column because connection was not found");
+                    LOGGER.error("this connection is closed or not found, cannot load columns");
                     return List.of();
                 });
     }
+
+    public void dropTable() {
+        ConnectionsPool.get(url).ifPresentOrElse(
+                connection -> connection.dropTable(tableScheme.name),
+                () -> LOGGER.error("this connection is closed or not found, cannot drop table")
+        );
+    }
+
 
     /**
      * closes all live connections, meant to be called before closing the application

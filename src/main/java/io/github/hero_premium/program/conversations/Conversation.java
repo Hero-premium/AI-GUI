@@ -177,4 +177,8 @@ public class Conversation {
     public List<Message> getMessagesHistory() {
         return List.copyOf(messagesHistory);
     }
+
+    void deleteConversation() {
+        sqlite.dropTable();
+    }
 }

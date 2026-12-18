@@ -61,6 +61,15 @@ class SQLiteConnection {
         }
     }
 
+    synchronized void dropTable(String tableName) {
+        try (Statement statement = connection.createStatement()) {
+            statement.execute("DROP TABLE IF EXISTS " + tableName);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+
     private static <T> @UnmodifiableView @NotNull List<T> getResults(Class<T> columnType, @NonNull ResultSet resultSet) throws SQLException {
         List<T> list = new ArrayList<>();
         while (resultSet.next()) list.add(resultSet.getObject(1, columnType));
