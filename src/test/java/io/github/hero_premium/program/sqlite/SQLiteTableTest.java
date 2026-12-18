@@ -15,7 +15,7 @@ class SQLiteTableTest {
     @Test
     void save() {
         SQLiteTable sqLiteTable = new SQLiteTable(TableScheme.tableBuilder()
-                .name("Test")
+                .name("Test1")
                 .column("ID", TableScheme.ColumnType.INTEGER)
                 .column("NAME", TableScheme.ColumnType.TEXT)
                 .build(), "jdbc:sqlite::memory:");
@@ -27,7 +27,7 @@ class SQLiteTableTest {
     @Test
     void load() {
         SQLiteTable sqLiteTable = new SQLiteTable(TableScheme.tableBuilder()
-                .name("Test")
+                .name("Test2")
                 .column("ID", TableScheme.ColumnType.INTEGER)
                 .column("NAME", TableScheme.ColumnType.TEXT)
                 .build(), Constants.TO_MEMORY_URL);
@@ -46,7 +46,7 @@ class SQLiteTableTest {
     @Test
     void throwsException() {
         SQLiteTable sqLiteTable = new SQLiteTable(TableScheme.tableBuilder()
-                .name("Test")
+                .name("Test3")
                 .column("ID", TableScheme.ColumnType.INTEGER)
                 .column("NAME", TableScheme.ColumnType.TEXT)
                 .build(), Constants.TO_MEMORY_URL);
@@ -57,7 +57,7 @@ class SQLiteTableTest {
     @Test
     void dropsTable() {
         SQLiteTable sqLiteTable = new SQLiteTable(TableScheme.tableBuilder()
-                .name("Test")
+                .name("Test4")
                 .column("ID", TableScheme.ColumnType.INTEGER)
                 .column("NAME", TableScheme.ColumnType.TEXT)
                 .build(), Constants.TO_MEMORY_URL);
@@ -74,7 +74,7 @@ class SQLiteTableTest {
     @Test
     void deleteRow() {
         SQLiteTable sqLiteTable = new SQLiteTable(TableScheme.tableBuilder()
-                .name("Test")
+                .name("Test5")
                 .column("ID", TableScheme.ColumnType.INTEGER)
                 .column("NAME", TableScheme.ColumnType.TEXT)
                 .build(), Constants.TO_MEMORY_URL);
@@ -93,7 +93,5 @@ class SQLiteTableTest {
         assertEquals(1, names.size());
         assertEquals(2, ids.getFirst());
         assertEquals("bye!", names.getFirst());
-        // so tests don't conflict with each others
-        dropsTable();
     }
 }
