@@ -9,10 +9,9 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.URL;
 
-import static io.github.hero_premium.clients.web.Constants.PAGE_URL;
-
 public final class LaunchHooks {
 
+    public static final String PAGE_URL = "http://localhost:8080/";
     private static final Logger LOGGER = LoggerFactory.getLogger(LaunchHooks.class);
     private static TrayIcon trayIcon;
 
