@@ -20,7 +20,7 @@ function checkStatus(serverStatus: boolean) {
 
 async function getServerStatus(): Promise<boolean> {
     try {
-        const res = await fetch("/");
+        const res = await fetch("/status");
         if (!res.ok) {
             if (!showedError)
                 console.error("failed to fetch " + res.statusText);
