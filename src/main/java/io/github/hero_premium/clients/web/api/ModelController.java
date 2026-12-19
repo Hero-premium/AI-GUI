@@ -1,5 +1,6 @@
-package io.github.hero_premium.clients.web;
+package io.github.hero_premium.clients.web.api;
 
+import io.github.hero_premium.clients.web.Server;
 import io.github.hero_premium.program.Program;
 import io.github.hero_premium.util.Util;
 import org.springframework.http.HttpStatus;
@@ -9,20 +10,21 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.Objects;
 
 @RestController
-public class Controller {
+@RequestMapping("/model")
+public class ModelController {
 
     private final Server server;
 
-    public Controller(Server server) {
+    public ModelController(Server server) {
         this.server = Objects.requireNonNull(server, "server must not be null");
     }
 
-    @GetMapping("/models")
+    @GetMapping("/list")
     public String getModels() {
         return Util.gson.toJson(server.getProgram().getAllAis());
     }
 
-    @PostMapping("/setModel")
+    @PostMapping("/set")
     public void setModel(@RequestBody String model) {
         Program program = server.getProgram();
         if (!program.getAllAis().containsKey(model))
@@ -31,12 +33,12 @@ public class Controller {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Model unavailable");
     }
 
-    @GetMapping("/currentModel")
+    @GetMapping("/current")
     public String getCurrentModel() {
         return server.getProgram().getSelectedModel();
     }
 
-    @PostMapping("/interruptModel")
+    @PostMapping("/interrupt")
     public void interruptModel() {
         Program program = server.getProgram();
         if (!program.aiIsBusy())
@@ -44,17 +46,8 @@ public class Controller {
         program.interruptAI();
     }
 
-    @GetMapping("/modelIsBusy")
+    @GetMapping("/IsBusy")
     public boolean modelIsBusy() {
         return server.getProgram().aiIsBusy();
-    }
-
-    @GetMapping("/")
-    public ServerStatus check() {
-        // todo back this up
-        return new ServerStatus("Server is ready", true);
-    }
-
-    public record ServerStatus(String message, boolean ready) {
     }
 }

@@ -33,7 +33,7 @@ async function loadModels() {
 async function getModelsFromServer(): Promise<Model | null> {
     if (!await serverIsReady()) return null;
     try {
-        const res = await fetch("/models");
+        const res = await fetch("/model/list");
         if (!res.ok) {
             console.error("failed to fetch " + res.statusText);
             return null;
