@@ -34,11 +34,6 @@ public class ConversationsManager {
         return currentConversation;
     }
 
-    /**
-     * starts a new conversation and returns it
-     *
-     * @return the new conversation created
-     */
     private @NotNull Conversation newConversation(String dataBaseName) {
         currentConversation = new Conversation(ConversationMetaData.createWithDefaults(), dataBaseName, Conversation.DEFAULT_SYSTEM_PROMPT);
         putInMaps(currentConversation);
@@ -71,10 +66,22 @@ public class ConversationsManager {
         currentConversation = ensureConvoExists(uuid);
     }
 
+    /**
+     * @return an unmodifiable map of the conversations metadata,
+     * those metadata are the same as in the database
+     */
     public Map<UUID, ConversationMetaData> getConversationMetadata() {
         return Map.copyOf(conversationMetadata);
     }
 
+    /**
+     * renames a conversation in metadata and database
+     *
+     * @param conversationUuid the id of the conversation to change name of
+     * @param newTitle         the new title to set
+     * @throws NullPointerException   if newTitle was null
+     * @throws NoSuchElementException if this uuid does not exist.
+     */
     public void renameConversation(UUID conversationUuid, String newTitle) {
         ensureConvoExists(conversationUuid).metaData.setTitle(newTitle);
         conversationsDiskManager.renameConversation(conversationUuid, newTitle);
@@ -90,20 +97,28 @@ public class ConversationsManager {
         return conversation;
     }
 
-    public void chat(@NotNull List<Message> messages, @NotNull LocalAi ai, Consumer<Requests.RequestOut> todo) {
+    /**
+     * this handles the Ais memory per chat and handles queuing too,
+     * also updates the conversation last edited and title if this conversation was new
+     *
+     * @param messages    a list of the new messages, list in case of multiple tool usage
+     * @param ai          the current AI
+     * @param outConsumer what to do with the generate response, supports streaming
+     */
+    public void chat(@NotNull List<Message> messages, @NotNull LocalAi ai, Consumer<Requests.RequestOut> outConsumer) {
         Objects.requireNonNull(messages, "messages must not be null");
         Objects.requireNonNull(ai, "ai must not be null");
-        Objects.requireNonNull(todo, "todo must not be null");
+        Objects.requireNonNull(outConsumer, "outConsumer must not be null");
         Conversation conversation = currentConversation;
         if (conversation.isNew()) {
             Message message = messages.getLast();
             if (message.role() == Role.USER) {
-                // todo make ai powered
+                // todo make AI powered
                 renameConversation(conversation.metaData.uuid, message.content());
             }
         }
         updateLastModified(conversation);
-        conversation.chat(messages, ai, todo);
+        conversation.chat(messages, ai, outConsumer);
     }
 
     private void updateLastModified(@NonNull Conversation conversation) {
@@ -113,14 +128,23 @@ public class ConversationsManager {
         conversationsDiskManager.updateLastModified(conversation.metaData.uuid, now);
     }
 
-    public void chat(Message message, LocalAi ai, Consumer<Requests.RequestOut> todo) {
-        chat(List.of(message), ai, todo);
+    /**
+     * this handles the Ais memory per chat and handles queuing too,
+     * also updates the conversation last edited and title if this conversation was new
+     *
+     * @param message     the message to send to the AI
+     * @param ai          the current AI
+     * @param outConsumer what to do with the generate response, supports streaming
+     */
+    public void chat(Message message, LocalAi ai, Consumer<Requests.RequestOut> outConsumer) {
+        chat(List.of(message), ai, outConsumer);
     }
 
     /**
      * deletes the conversation from the database, cache, and metadata list.
      *
      * @param conversationUuid the conversation uuid
+     * @throws NoSuchElementException if this uuid does not exist.
      */
     public void deleteConversation(UUID conversationUuid) {
         Conversation conversation = ensureConvoExists(conversationUuid);

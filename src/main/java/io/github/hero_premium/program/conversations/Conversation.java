@@ -122,12 +122,6 @@ public class Conversation {
     }
 
 
-    /**
-     * this handles the Ais memory per chat and handles queuing too,
-     *
-     * @param messages a list of the new messages, list in case of multiple tool usage
-     * @param ai       the current AI
-     */
     void chat(@NotNull List<Message> messages, @NotNull LocalAi ai, Consumer<RequestOut> todo) {
         LOGGER.debug("received messages {}", messages);
         if (ai.isBusy()) {
@@ -142,14 +136,29 @@ public class Conversation {
         });
     }
 
+    /**
+     *
+     * @return an unmodifiable copy of message history of this conversation,
+     * excluding user facing messages
+     * see {@link #getMessagesHistory()} for those
+     */
     public List<Message> getMessages() {
         return List.copyOf(messageList);
     }
 
+    /**
+     * Queued messages accumulate when the user sends a message while a model is thinking
+     *
+     * @return is there a queued messages in this conversation?
+     */
     public boolean isQueued() {
         return !queue.isEmpty();
     }
 
+    /**
+     *
+     * @return the oldest element in queue, null if nothing is queued
+     */
     public Message getNext() {
         return queue.poll();
     }
@@ -159,6 +168,11 @@ public class Conversation {
         return messageList.size() <= 1;
     }
 
+    /**
+     *
+     * @return an unmodifiable copy of message history of this conversation,
+     * including user-facing messages that reached this conversation
+     */
     public List<Message> getMessagesHistory() {
         return List.copyOf(messagesHistory);
     }

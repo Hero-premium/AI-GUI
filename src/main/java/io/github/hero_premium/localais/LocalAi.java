@@ -32,6 +32,10 @@ public class LocalAi {
     private static final Logger LOGGER = LoggerFactory.getLogger(LocalAi.class);
     private static final String AI_API_URL = "http://localhost:11434/api/chat";
 
+    /**
+     * the name of the model, each model have a unique name ollama receives.
+     * each model is an object
+     */
     public final String modelName;
 
     private volatile transient boolean interrupted = false;
@@ -116,6 +120,19 @@ public class LocalAi {
         return new InputStreamReader(body, StandardCharsets.UTF_8);
     }
 
+    /**
+     * sends a message to the AI, then does something with the generated requests out.
+     * <p>
+     * the reply may be streamed depending on the configuration.
+     * <p>
+     * a replay may be interrupted with {@link #interrupt()}
+     *
+     * @param messages the messages to send to the AI, typically the message history
+     * @param out      what to do with the generated reply
+     * @throws IllegalStateException    if {@code chat} was called while the AI is busy (check with {@link #isBusy()}
+     * @throws IllegalArgumentException if one of the requests in has a {@code USER_FACING} role;
+     *                                  like {@link Role#INFO} or {@link Role#ERROR}
+     */
     public void chat(List<Requests.Message> messages, Consumer<Requests.RequestOut> out) {
         throwIfHasUserFacing(messages);
         sendRequest(buildHttpRequest(new Requests.RequestIn(modelName, messages)), out);
@@ -129,11 +146,18 @@ public class LocalAi {
             throw new IllegalArgumentException("a user facing message must not reach the ai " + userFacingList);
     }
 
+    /**
+     *
+     * @return whether the AI is busy generating a reply or not.
+     */
     @Contract(pure = true)
     public boolean isBusy() {
         return isBusy.get();
     }
 
+    /**
+     * interrupts the AI if it's generating a reply immutably.
+     */
     public void interrupt() {
         if (!isBusy()) throw new IllegalStateException("cannot be interrupted if the ai is not thinking");
         try {
@@ -146,7 +170,7 @@ public class LocalAi {
         }
     }
 
-    static HttpRequest buildHttpRequest(Requests.RequestIn requestIn) {
+    protected static HttpRequest buildHttpRequest(Requests.RequestIn requestIn) {
         return HttpRequest.newBuilder()
                 .uri(URI.create(AI_API_URL))
                 .header("Content-Type", "application/json")

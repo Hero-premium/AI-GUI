@@ -72,6 +72,9 @@ public class Program {
         return true;
     }
 
+    /**
+     * calls the client launch method
+     */
     public void launch() {
         client.launchApplication();
         if (ai == null) {
@@ -171,46 +174,96 @@ public class Program {
         return LocalAiRegistry.AIS;
     }
 
-
+    /**
+     *
+     * @return an ordered list (by the last modified date) of every conversation metadata
+     */
     public List<ConversationMetaData> getConversations() {
         return conversationsManager.getConversationMetadata().values().stream()
                 .sorted(Comparator.comparing(ConversationMetaData::getLastModifiedAt).reversed())
                 .toList();
     }
 
+    /**
+     * sets the current conversation to the one corresponding to this UUID
+     * <p>
+     * it's recommended to call {@link #loadMessages()} after this
+     *
+     * @param uuid the uuid of the conversation
+     */
     public void setCurrentConversation(UUID uuid) {
         conversationsManager.setCurrentConversation(uuid);
     }
 
+    /**
+     *
+     * @return the metadata of the current conversation
+     */
     public ConversationMetaData getCurrentConversation() {
         return conversationsManager.getCurrentConversation().metaData;
     }
 
+    /**
+     * starts a new conversation, selects it, then returns its metadata
+     * <p>
+     * it's recommended to call {@link #loadMessages()} after this
+     *
+     * @return the metadata of the newly created conversation
+     */
     public ConversationMetaData newConversation() {
         return conversationsManager.newConversation().metaData;
     }
 
+    /**
+     * deleted the conversation, its metadata, messages, and everything about it from the memoey and database
+     *
+     * @param uuid the uuid of the conversation to delete
+     */
     public void deleteConversation(UUID uuid) {
         conversationsManager.deleteConversation(uuid);
     }
 
+    /**
+     * changes the title of a conversation to the given title, in memory and database
+     *
+     * @param uuid    the uuid of the conversation who'll change the title
+     * @param newName the new title
+     */
     public void renameConversation(UUID uuid, String newName) {
         conversationsManager.renameConversation(uuid, newName);
     }
 
+    /**
+     *
+     * @return the currently selected model, null if non is selected
+     */
     public String getSelectedModel() {
         if (ai == null) return null;
         return ai.modelName;
     }
 
+    /**
+     * interrupts the AI if it's thinking
+     *
+     * @see LocalAi#interrupt()
+     */
     public void interruptAI() {
         if (ai != null) ai.interrupt();
     }
 
+    /**
+     *
+     * @return true if the AI is busy generating a reply, else false
+     * @see LocalAi#isBusy()
+     */
     public boolean aiIsBusy() {
         return ai != null && ai.isBusy();
     }
 
+    /**
+     * goes throw the message history and asks the client to display them
+     * non-user-facing messages are skipped and assistant messages gets an {@code endline} command immediately
+     */
     public void loadMessages() {
         conversationsManager.getCurrentConversation()
                 .getMessagesHistory()

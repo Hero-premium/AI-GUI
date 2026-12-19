@@ -27,6 +27,16 @@ public class SQLiteTable {
         this(tableScheme, DEFAULT_URL);
     }
 
+    /**
+     * creates a new sql table, which opens a connection to the provided url,
+     * unless that connection was opened previously
+     * <p>
+     * a sql table allows for simple sql operations, such as saving a row or dropping a table
+     *
+     * @param tableScheme the table scheme. see {@link TableScheme#tableBuilder()}
+     * @param url         the url to connect to, this class currently only supports SQLite
+     *                    a url maybe to a database on disk or in memory. use the links in {@link Constants}
+     */
     public SQLiteTable(@NotNull TableScheme tableScheme, @NotNull String url) {
         this.url = Objects.requireNonNull(url, "url must not be null");
         this.tableScheme = Objects.requireNonNull(tableScheme, "tableScheme must not be null");
@@ -64,6 +74,16 @@ public class SQLiteTable {
         );
     }
 
+    /**
+     * loads the provided column in this table
+     *
+     * @param column the column to load
+     * @param type   the type the caller expects back.
+     * @return a list containing the full column
+     * @throws NullPointerException     if column was null
+     * @throws IllegalArgumentException if the column type the expected type does not match
+     * @throws IllegalArgumentException if this table does not contain this column
+     */
     public <T> List<T> loadColumn(@NonNull Column column, Class<T> type) {
         verifyColumnAndType(column, type);
         return ConnectionsPool.get(url)
@@ -92,6 +112,17 @@ public class SQLiteTable {
     }
 
 
+    /**
+     * updates cells to the new value if the target columns matches the key
+     *
+     * @param toUpdate     a map where the key is the column to update the value is the new value of that column
+     * @param targetColumn the target that the condition is checked for
+     * @param key          the condition, the key must perfectly match to be considered true
+     * @return true if anything changed, else false
+     * @throws NullPointerException     if {@code toUpdate} or {@code targetColumn} were null
+     * @throws IllegalArgumentException if {@code targetColumn} type does not match the key
+     * @throws IllegalArgumentException if one of the values in {@code toUpdate} does not match its column type
+     */
     public boolean updateRow(Map<Column, Object> toUpdate, Column targetColumn, Object key) {
         Objects.requireNonNull(toUpdate, "toUpdate must not be null");
         if (toUpdate.isEmpty()) throw new IllegalArgumentException("toUpdate must not be empty");
@@ -107,6 +138,7 @@ public class SQLiteTable {
 
     /**
      * drops this table.
+     * a dropped table can no longer be used
      */
     public void dropTable() {
         ConnectionsPool.get(url).ifPresentOrElse(

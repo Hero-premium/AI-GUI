@@ -11,6 +11,13 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.*;
 
+/**
+ * models from ollama are automatically registered here
+ * user added configs have priority over the default one
+ * user added ones still appear even if ollama doesn't have them
+ *
+ * @see LocalAiStorer
+ */
 public class LocalAiRegistry {
 
     public static final String AI_MODELS_LINK = "http://localhost:11434/api/tags";

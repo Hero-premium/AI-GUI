@@ -33,6 +33,7 @@ public final class Requests {
      *
      * @param role       the name of the sender
      * @param content    the content of the message.
+     * @param thinking   thinking content, if the ai supports them and they are enable they'll appear here
      * @param tool_calls if the AI requested tools this is where they show up
      * @param tool_name  the name of the tool that generated this response if it was tool generated.
      */
@@ -52,6 +53,10 @@ public final class Requests {
             this(role, content, null, tool_calls, null);
         }
 
+        /**
+         *
+         * @return true if this message has no tool calls and no contant, else false
+         */
         public boolean noContentOrToolCalls() {
             return (content() == null || content().isEmpty()) && (tool_calls() == null || tool_calls().isEmpty());
         }
@@ -64,6 +69,7 @@ public final class Requests {
      * @param messages all the messages that has been sent this conversation, you handle adding/removing messages yourself
      * @param stream   whether the model will dump all the tokens at once or send one token at the time.
      * @param tools    every available tool
+     * @param options  options for ollama
      */
     public record RequestIn(String model, List<Message> messages, boolean stream,
                             Set<ToolsInformation.ToolData> tools, Map<String, Object> options) {
