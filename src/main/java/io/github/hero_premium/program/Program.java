@@ -72,11 +72,6 @@ public class Program {
         return true;
     }
 
-    /// for tests
-    void setAi(@NotNull LocalAi ai) {
-        this.ai = Objects.requireNonNull(ai, "ai must not be null");
-    }
-
     public void launch() {
         client.launchApplication();
         if (ai == null) {

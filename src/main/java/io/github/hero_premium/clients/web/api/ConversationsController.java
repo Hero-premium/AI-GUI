@@ -44,7 +44,7 @@ public class ConversationsController {
         server.getProgram().setCurrentConversation(uuidObj);
     }
 
-    @GetMapping("/getCurrent")
+    @GetMapping("/current")
     public ConversationMetaData getCurrentConversation() {
         return server.getProgram().getCurrentConversation();
     }
