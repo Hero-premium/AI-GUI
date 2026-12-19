@@ -199,6 +199,10 @@ public class Program {
         conversationsManager.deleteConversation(uuid);
     }
 
+    public void renameConversation(UUID uuid, String newName) {
+        conversationsManager.renameConversation(uuid, newName);
+    }
+
     public String getSelectedModel() {
         if (ai == null) return null;
         return ai.modelName;

@@ -46,7 +46,7 @@ public class ModelController {
         program.interruptAI();
     }
 
-    @GetMapping("/IsBusy")
+    @GetMapping("/isBusy")
     public boolean modelIsBusy() {
         return server.getProgram().aiIsBusy();
     }
