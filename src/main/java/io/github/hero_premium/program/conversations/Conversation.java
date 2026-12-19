@@ -7,7 +7,7 @@ import io.github.hero_premium.Role;
 import io.github.hero_premium.localais.LocalAi;
 import io.github.hero_premium.program.sqlite.SQLiteTable;
 import io.github.hero_premium.program.sqlite.schemes.TableScheme;
-import io.github.hero_premium.util.RequestOutBuilder;
+import io.github.hero_premium.program.conversations.util.RequestOutBuilder;
 import io.github.hero_premium.util.Util;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Unmodifiable;

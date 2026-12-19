@@ -1,4 +1,4 @@
-package io.github.hero_premium.util;
+package io.github.hero_premium.program.conversations.util;
 
 import io.github.hero_premium.Requests;
 import io.github.hero_premium.Role;
