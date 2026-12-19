@@ -10,15 +10,6 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class RequestsTest {
-    @Test
-    void getEvalDurationInSeconds() {
-        int result = new Requests.RequestOut("system", "",
-                new Requests.Message(Role.INFO, "ollama server is down"),
-                true, "", 0, 0,
-                0, 0, 0,
-                0, 5_000_000_000L).getEvalDurationInSeconds();
-        assertEquals(5, result);
-    }
 
     @Test
     void noMessage() {

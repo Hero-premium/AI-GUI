@@ -148,10 +148,6 @@ public final class Requests {
                     0,
                     0);
         }
-
-        public int getEvalDurationInSeconds() {
-            return (int) (eval_duration() / 1_000_000_000L);
-        }
     }
 
 }
