@@ -1,62 +1,31 @@
 package io.github.hero_premium.program.conversations;
 
-import io.github.hero_premium.program.sqlite.Constants;
-import io.github.hero_premium.program.sqlite.CorruptDataException;
-import io.github.hero_premium.program.sqlite.SQLiteTable;
-import io.github.hero_premium.program.sqlite.schemes.TableScheme;
-import io.github.hero_premium.program.sqlite.schemes.TableScheme.Column;
-import io.github.hero_premium.program.sqlite.schemes.TableScheme.ColumnType;
+import io.github.hero_premium.Requests;
+import io.github.hero_premium.Requests.Message;
+import io.github.hero_premium.Role;
+import io.github.hero_premium.localais.LocalAi;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.function.Consumer;
 
 public class ConversationsManager {
 
-    public static final String CONVERSATION_PREFIX = "conversation_";
-    private final SQLiteTable sqliteTable;
-
-    private final Map<UUID, Conversation> conversations;
-    @NotNull
+    private final Map<UUID, ConversationMetaData> conversationMetadata;
+    private final Map<UUID, Conversation> conversations = new HashMap<>();
     private volatile Conversation currentConversation;
-
-    public ConversationsManager() {
-        this(Constants.DEFAULT_URL);
-    }
+    private final ConversationsDiskManager conversationsDiskManager;
+    private final String dataBaseName;
 
     public ConversationsManager(String dataBaseName) {
-        conversations = new HashMap<>();
-        sqliteTable = new SQLiteTable(TableScheme.tableBuilder()
-                .name("conversations")
-                .column("uuid", ColumnType.TEXT)
-                .column("createdAt", ColumnType.TEXT)
-                .column("lastModifiedAt", ColumnType.TEXT)
-                .column("title", ColumnType.TEXT)
-                .build(), dataBaseName
-        );
-        List<Column> columns = sqliteTable.tableScheme.columns;
-        List<String> uuids = sqliteTable.loadColumn(columns.getFirst(), String.class);
-        List<String> createdAts = sqliteTable.loadColumn(columns.get(1), String.class);
-        List<String> lastModifiedAts = sqliteTable.loadColumn(columns.get(2), String.class);
-        List<String> titles = sqliteTable.loadColumn(columns.get(3), String.class);
-
-        for (int i = 0; i < uuids.size(); i++) {
-            String uuid = getUuid(uuids.get(i));
-            String createdAt = createdAts.get(i);
-            String lastModifiedAt = lastModifiedAts.get(i);
-            String title = titles.get(i);
-            Conversation convo = new Conversation(title == null ? "untitled" : title, Conversation.DEFAULT_SYSTEM_PROMPT, UUID.fromString(uuid));
-            conversations.put(convo.uuid, convo);
-        }
-        currentConversation = newConversation("untitled", dataBaseName);
+        this.dataBaseName = Objects.requireNonNull(dataBaseName, "dataBaseName must not be null");
+        this.conversationsDiskManager = new ConversationsDiskManager(dataBaseName);
+        conversationMetadata = conversationsDiskManager.loadConversationsMetadata();
+        currentConversation = newConversation();
     }
 
-    private @NonNull String getUuid(@NonNull String uuid) {
-        if (!uuid.startsWith(CONVERSATION_PREFIX))
-            throw new CorruptDataException("uuid %s doesn't start with '%s' somehow".formatted(uuid, CONVERSATION_PREFIX));
-        return uuid.substring(CONVERSATION_PREFIX.length());
-    }
 
     /**
      * @return the current conversation
@@ -68,23 +37,29 @@ public class ConversationsManager {
     /**
      * starts a new conversation and returns it
      *
-     * @param title the title of this conversation
      * @return the new conversation created
      */
-    public @NotNull Conversation newConversation(String title, String dataBaseName) {
-        currentConversation = new Conversation(title, Conversation.DEFAULT_SYSTEM_PROMPT, UUID.randomUUID(), dataBaseName);
-        conversations.put(currentConversation.uuid, currentConversation);
-        List<Column> columns = sqliteTable.tableScheme.columns;
-        sqliteTable.save(Map.of(
-                columns.getFirst(), "conversation_" + currentConversation.uuid,
-                columns.get(1), LocalDateTime.now().toString(),
-                columns.get(3), title
-        ));
+    private @NotNull Conversation newConversation(String dataBaseName) {
+        currentConversation = new Conversation(ConversationMetaData.createWithDefaults(), dataBaseName, Conversation.DEFAULT_SYSTEM_PROMPT);
+        putInMaps(currentConversation);
+        conversationsDiskManager.newConversation(currentConversation.metaData);
         return currentConversation;
     }
 
-    public @NotNull Conversation newConversation(String title) {
-        return newConversation(title, Constants.DEFAULT_URL);
+    private void putInMaps(@NonNull Conversation conversation) {
+        ConversationMetaData metaData = conversation.metaData;
+        UUID uuid = metaData.uuid;
+        conversationMetadata.put(uuid, metaData);
+        conversations.put(uuid, conversation);
+    }
+
+    /**
+     * creates a new conversations using this database, sets it as the current one, then returns it
+     *
+     * @return the newly created conversation
+     */
+    public @NotNull Conversation newConversation() {
+        return newConversation(dataBaseName);
     }
 
     /**
@@ -93,29 +68,74 @@ public class ConversationsManager {
      * @throws NoSuchElementException if this uuid does not exist.
      */
     public void setCurrentConversation(UUID uuid) {
-        if (!conversations.containsKey(uuid)) throw new NoSuchElementException("the uuid " + uuid + " does not exist");
-        setCurrentConversation(conversations.get(uuid));
+        currentConversation = ensureConvoExists(uuid);
     }
 
-    /**
-     * sets current conversation to the conversation provided
-     *
-     * @param conversation the new current conversation
-     * @throws NullPointerException on null input
-     */
-    public void setCurrentConversation(@NotNull Conversation conversation) {
-        this.currentConversation = Objects.requireNonNull(conversation, "conversation must not be null");
-    }
-
-    public Map<UUID, Conversation> getConversations() {
-        return Map.copyOf(conversations);
+    public Map<UUID, ConversationMetaData> getConversationMetadata() {
+        return Map.copyOf(conversationMetadata);
     }
 
     public void renameConversation(UUID conversationUuid, String newTitle) {
-        Conversation conversation = conversations.get(conversationUuid);
-        if (conversation == null) throw new NoSuchElementException("the uuid " + conversationUuid + " does not exist");
-        conversation.setTitle(newTitle);
-        // todo edit in db
+        ensureConvoExists(conversationUuid).metaData.setTitle(newTitle);
+        conversationsDiskManager.renameConversation(conversationUuid, newTitle);
     }
 
+    private @NonNull Conversation ensureConvoExists(UUID conversationUuid) {
+        Conversation conversation = conversations.get(conversationUuid);
+        if (conversation != null) return conversation;
+        var metadata = conversationMetadata.get(conversationUuid);
+        if (metadata == null) throw new NoSuchElementException("the uuid " + conversationUuid + " does not exist");
+        conversation = new Conversation(metadata, dataBaseName, Conversation.DEFAULT_SYSTEM_PROMPT);
+        conversations.put(conversation.metaData.uuid, conversation);
+        return conversation;
+    }
+
+    public void chat(@NotNull List<Message> messages, @NotNull LocalAi ai, Consumer<Requests.RequestOut> todo) {
+        Objects.requireNonNull(messages, "messages must not be null");
+        Objects.requireNonNull(ai, "ai must not be null");
+        Objects.requireNonNull(todo, "todo must not be null");
+        Conversation conversation = currentConversation;
+        if (conversation.isNew()) {
+            Message message = messages.getLast();
+            if (message.role() == Role.USER) {
+                // todo make ai powered
+                renameConversation(conversation.metaData.uuid, message.content());
+            }
+        }
+        updateLastModified(conversation);
+        conversation.chat(messages, ai, todo);
+    }
+
+    private void updateLastModified(@NonNull Conversation conversation) {
+        LocalDateTime now = LocalDateTime.now();
+        ConversationMetaData metaData = conversation.metaData;
+        metaData.setLastModifiedAt(now);
+        conversationsDiskManager.updateLastModified(conversation.metaData.uuid, now);
+    }
+
+    public void chat(Message message, LocalAi ai, Consumer<Requests.RequestOut> todo) {
+        chat(List.of(message), ai, todo);
+    }
+
+    /**
+     * deletes the conversation from the database, cache, and metadata list.
+     *
+     * @param conversationUuid the conversation uuid
+     */
+    public void deleteConversation(UUID conversationUuid) {
+        Conversation conversation = ensureConvoExists(conversationUuid);
+        UUID uuid = conversation.metaData.uuid;
+        conversations.remove(uuid);
+        conversationMetadata.remove(uuid);
+        if (currentConversation.equals(conversation)) {
+            if (!conversations.isEmpty())
+                currentConversation = conversations.values().iterator().next();
+            else if (!conversationMetadata.isEmpty())
+                currentConversation = new Conversation(conversationMetadata.values().iterator().next(), dataBaseName, Conversation.DEFAULT_SYSTEM_PROMPT);
+            else
+                currentConversation = newConversation();
+        }
+        conversation.deleteConversation();
+        conversationsDiskManager.deleteConversation(uuid);
+    }
 }

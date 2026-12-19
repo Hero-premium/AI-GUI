@@ -4,7 +4,7 @@ import io.github.hero_premium.Requests.Message;
 import io.github.hero_premium.Requests.RequestOut;
 import io.github.hero_premium.clients.Client;
 import io.github.hero_premium.localais.LocalAi;
-import io.github.hero_premium.program.conversations.Conversation;
+import io.github.hero_premium.program.conversations.ConversationsManager;
 import io.github.hero_premium.tools.ToolRegistry;
 import io.github.hero_premium.tools.ToolsInformation;
 import org.jetbrains.annotations.NotNull;
@@ -25,10 +25,10 @@ class ToolHandler {
 
     @Nullable RequestOut handleTools(
             @NotNull RequestOut requestOut,
-            @NotNull Conversation conversation,
+            @NotNull ConversationsManager conversation,
             @NotNull LocalAi ai,
             @NotNull Client client,
-            @NotNull BiConsumer<RequestOut, Conversation> chatHandler) {
+            @NotNull BiConsumer<RequestOut, ConversationsManager> chatHandler) {
 
         requireNonNull(requestOut, conversation, ai, client, chatHandler);
 
@@ -60,13 +60,13 @@ class ToolHandler {
         return null;
     }
 
-    private void drainToolReplies(@NotNull Conversation conversation, @NotNull LocalAi ai, @NotNull BiConsumer<RequestOut, Conversation> chatHandler) {
+    private void drainToolReplies(@NotNull ConversationsManager conversation, @NotNull LocalAi ai, @NotNull BiConsumer<RequestOut, ConversationsManager> chatHandler) {
         List<Message> copy = List.copyOf(toolReplies);
         toolReplies.clear();
         conversation.chat(copy, ai, requestOut -> chatHandler.accept(requestOut, conversation));
     }
 
-    private static void requireNonNull(@NotNull RequestOut requestOut, @NotNull Conversation conversation, @NotNull LocalAi ai, @NotNull Client client, @NotNull BiConsumer<RequestOut, Conversation> chatHandler) {
+    private static void requireNonNull(@NotNull RequestOut requestOut, @NotNull ConversationsManager conversation, @NotNull LocalAi ai, @NotNull Client client, @NotNull BiConsumer<RequestOut, ConversationsManager> chatHandler) {
         Objects.requireNonNull(requestOut, "requestOut must not be null");
         Objects.requireNonNull(conversation, "conversation must not be null");
         Objects.requireNonNull(client, "client must not be null");

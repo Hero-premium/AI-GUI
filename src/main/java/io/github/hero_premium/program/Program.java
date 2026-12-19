@@ -9,17 +9,16 @@ import io.github.hero_premium.localais.LocalAi;
 import io.github.hero_premium.localais.LocalAiRegistry;
 import io.github.hero_premium.localais.LocalAiStorer;
 import io.github.hero_premium.program.conversations.Conversation;
+import io.github.hero_premium.program.conversations.ConversationMetaData;
 import io.github.hero_premium.program.conversations.ConversationsManager;
 import io.github.hero_premium.program.sqlite.Constants;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.Map;
-import java.util.Objects;
-import java.util.UUID;
-import java.util.stream.Collectors;
+import java.util.*;
 
 public class Program {
 
@@ -105,19 +104,18 @@ public class Program {
         }
         String content = message.content();
         if (content == null || content.isBlank()) return;
+        if (handleCommands(content, conversationsManager.getCurrentConversation())) return;
 
-        Conversation conversation = conversationsManager.getCurrentConversation();
-        if (handleCommands(content, conversation)) return;
-
-        conversation.chat(message, ai, requestOut -> chatHandler(requestOut, conversation));
+        conversationsManager.chat(message, ai, requestOut -> chatHandler(requestOut, conversationsManager));
 
     }
 
-    private void chatHandler(@NotNull RequestOut requestOut, Conversation conversation) {
+
+    private void chatHandler(@NotNull RequestOut requestOut, ConversationsManager conversation) {
         thinkingDisplayHandler.display(requestOut, client);
         requestOut = toolHandler.handleTools(
                 requestOut,
-                conversation,
+                conversationsManager,
                 ai,
                 client,
                 this::chatHandler);
@@ -125,11 +123,7 @@ public class Program {
         displayMessage(requestOut.message());
         if (requestOut.done()) {
             client.endLine();
-            if (conversation.isQueued() && !ai.isBusy()) {
-                Message next = conversation.getNext();
-                displayMessage(next);
-                chat(next);
-            }
+            handleQueue(conversation.getCurrentConversation());
         }
     }
 
@@ -147,6 +141,14 @@ public class Program {
             case SYSTEM -> {
                 // nothing, SYSTEM is AI-facing only
             }
+        }
+    }
+
+    private void handleQueue(@NonNull Conversation conversation) {
+        if (conversation.isQueued() && !ai.isBusy()) {
+            Message next = conversation.getNext();
+            displayMessage(next);
+            chat(next);
         }
     }
 
@@ -174,20 +176,27 @@ public class Program {
         return LocalAiRegistry.AIS;
     }
 
-    public Map<UUID, Conversation> getConversations() {
-        return conversationsManager.getConversations();
+
+    public List<ConversationMetaData> getConversations() {
+        return conversationsManager.getConversationMetadata().values().stream()
+                .sorted(Comparator.comparing(ConversationMetaData::getLastModifiedAt).reversed())
+                .toList();
     }
 
     public void setCurrentConversation(UUID uuid) {
         conversationsManager.setCurrentConversation(uuid);
     }
 
-    public Conversation getCurrentConversation() {
-        return conversationsManager.getCurrentConversation();
+    public ConversationMetaData getCurrentConversation() {
+        return conversationsManager.getCurrentConversation().metaData;
     }
 
-    public Conversation newConversation(String title) {
-        return conversationsManager.newConversation(title);
+    public ConversationMetaData newConversation() {
+        return conversationsManager.newConversation().metaData;
+    }
+
+    public void deleteConversation(UUID uuid) {
+        conversationsManager.deleteConversation(uuid);
     }
 
     public String getSelectedModel() {

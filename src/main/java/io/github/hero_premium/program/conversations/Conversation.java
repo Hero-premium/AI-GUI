@@ -5,15 +5,16 @@ import io.github.hero_premium.Requests.Message;
 import io.github.hero_premium.Requests.RequestOut;
 import io.github.hero_premium.Role;
 import io.github.hero_premium.localais.LocalAi;
-import io.github.hero_premium.program.sqlite.Constants;
 import io.github.hero_premium.program.sqlite.SQLiteTable;
 import io.github.hero_premium.program.sqlite.schemes.TableScheme;
 import io.github.hero_premium.util.RequestOutBuilder;
 import io.github.hero_premium.util.Util;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Unmodifiable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.function.Consumer;
 
@@ -45,41 +46,32 @@ public class Conversation {
      */
     private final List<Message> messagesHistory = new ArrayList<>();
     @NotNull
-    public final UUID uuid;
-    @NotNull
-    private String title;
+    public final ConversationMetaData metaData;
     @NotNull
     private final SQLiteTable sqlite;
-
-
-    Conversation(@NotNull String title) {
-        this(title, DEFAULT_SYSTEM_PROMPT);
-    }
 
     Conversation(String title, UUID uuid, String url) {
         this(title, DEFAULT_SYSTEM_PROMPT, uuid, url);
     }
 
-    Conversation(@NotNull String title, @NotNull String systemPrompt) {
-        this(title, systemPrompt, UUID.randomUUID());
-    }
-
-    Conversation(@NotNull String title, @NotNull String systemPrompt, @NotNull UUID uuid) {
-        this(title, systemPrompt, uuid, Constants.DEFAULT_URL);
-    }
-
     Conversation(@NotNull String title, @NotNull String systemPrompt, @NotNull UUID uuid, @NotNull String sqlUrl) {
-        this.uuid = Objects.requireNonNull(uuid, "uuid must not be null");
-        this.title = Objects.requireNonNull(title, "title must not be null");
+        var metaData = new ConversationMetaData(uuid, LocalDateTime.now(), LocalDateTime.now(), title);
+        this(metaData, sqlUrl, systemPrompt);
+    }
+
+    Conversation(@NotNull ConversationMetaData metaData, String sqlUrl, String systemPrompt) {
+        this.metaData = Objects.requireNonNull(metaData, "metaData must not be null");
         this.sqlite = createSqlite(sqlUrl);
         messageList.addAll(loadMessages());
+        messagesHistory.addAll(messageList);
         // if load was empty then this is a fresh convo and needs a system prompt
         if (messageList.isEmpty()) {
             saveMessage(new Message(Role.SYSTEM, Objects.requireNonNull(systemPrompt, "systemPrompt must not be null")));
         }
+
     }
 
-    private @NotNull List<Message> loadMessages() {
+    private @NotNull @Unmodifiable List<Message> loadMessages() {
         return sqlite.loadColumn(sqlite.tableScheme.columns.get(1), String.class).stream()
                 .map(json -> {
                     try {
@@ -95,7 +87,7 @@ public class Conversation {
 
     private @NotNull SQLiteTable createSqlite(@NotNull String sqlUrl) {
         return new SQLiteTable(TableScheme.tableBuilder()
-                .name("conversation_" + this.uuid)
+                .name("conversation_" + this.metaData.uuid)
                 .column("id", TableScheme.ColumnType.INTEGER)
                 .column("messages", TableScheme.ColumnType.TEXT)
                 .build()
@@ -136,11 +128,7 @@ public class Conversation {
      * @param messages a list of the new messages, list in case of multiple tool usage
      * @param ai       the current AI
      */
-    public void chat(@NotNull List<Message> messages, @NotNull LocalAi ai, Consumer<RequestOut> todo) {
-        Objects.requireNonNull(messages, "messages must not be null");
-        Objects.requireNonNull(ai, "ai must not be null");
-        Objects.requireNonNull(todo, "todo must not be null");
-
+    void chat(@NotNull List<Message> messages, @NotNull LocalAi ai, Consumer<RequestOut> todo) {
         LOGGER.debug("received messages {}", messages);
         if (ai.isBusy()) {
             queue.addAll(messages);
@@ -152,10 +140,6 @@ public class Conversation {
             saveAiMessage(requestOut);
             todo.accept(requestOut);
         });
-    }
-
-    public void chat(Message message, LocalAi ai, Consumer<RequestOut> todo) {
-        chat(List.of(message), ai, todo);
     }
 
     public List<Message> getMessages() {
@@ -170,8 +154,9 @@ public class Conversation {
         return queue.poll();
     }
 
-    void setTitle(@NotNull String title) {
-        this.title = Objects.requireNonNull(title, "title must not be null");
+    boolean isNew() {
+        // system prompt is in the list as well...
+        return messageList.size() <= 1;
     }
 
     public List<Message> getMessagesHistory() {

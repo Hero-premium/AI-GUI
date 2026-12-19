@@ -8,6 +8,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 public final class ConversationMetaData {
+    public static final String DEFAULT_NEW_CONVERSATION_NAME = "untitled";
 
     @NotNull
     public final UUID uuid;
@@ -41,8 +42,8 @@ public final class ConversationMetaData {
         this.lastModifiedAt = Objects.requireNonNull(lastModifiedAt, "lastModifiedAt must not be null");
     }
 
-    public static @NonNull ConversationMetaData createWithDefaults(String title) {
-        return new ConversationMetaData(UUID.randomUUID(), LocalDateTime.now(), LocalDateTime.now(), title);
+    public static @NonNull ConversationMetaData createWithDefaults() {
+        return new ConversationMetaData(UUID.randomUUID(), LocalDateTime.now(), LocalDateTime.now(), DEFAULT_NEW_CONVERSATION_NAME);
     }
 
     @Override
