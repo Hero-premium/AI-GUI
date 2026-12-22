@@ -72,8 +72,8 @@ public class ConversationsManager {
     }
 
     /**
-     * @return an unmodifiable map of the conversations metadata,
-     * those metadata are the same as in the database
+     * @return an unmodifiable list of the conversations metadata,
+     * those metadata are the same as in the database and are ordered by the last modifed date
      */
     public List<ConversationMetaData> getConversationMetadata() {
         return conversationMetadata.values().stream()

@@ -29,19 +29,19 @@ public class ConversationsController {
     @PostMapping("/rename")
     public void renameConversation(@RequestParam String uuid, @RequestParam String newName) {
 
-        UUID uuidObj = vertifyUUID(uuid);
+        UUID uuidObj = verifyUUID(uuid);
         server.getProgram().renameConversation(uuidObj, newName);
     }
 
     @PostMapping("/delete")
     public void deleteConversation(@RequestBody String uuid) {
-        UUID uuidObj = vertifyUUID(uuid);
+        UUID uuidObj = verifyUUID(uuid);
         server.getProgram().deleteConversation(uuidObj);
     }
 
     @PostMapping("/set")
     public void setConversation(@RequestBody String uuid) {
-        UUID uuidObj = vertifyUUID(uuid);
+        UUID uuidObj = verifyUUID(uuid);
         server.getProgram().setCurrentConversation(uuidObj);
     }
 
@@ -55,7 +55,7 @@ public class ConversationsController {
         return server.getProgram().newConversation();
     }
 
-    private @NonNull UUID vertifyUUID(String uuid) {
+    private @NonNull UUID verifyUUID(String uuid) {
         UUID uuidObj;
         try {
             uuidObj = UUID.fromString(uuid);
