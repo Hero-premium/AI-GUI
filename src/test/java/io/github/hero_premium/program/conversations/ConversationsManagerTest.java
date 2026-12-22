@@ -128,7 +128,7 @@ class ConversationsManagerTest {
         Conversation conversation = conversationsManager.getCurrentConversation();
         conversationsManager.newConversation();
         conversationsManager.deleteConversation(conversation.metaData.uuid);
-        assertTrue(conversationsManager.getConversationMetadata().values()
+        assertTrue(conversationsManager.getConversationMetadata()
                 .stream()
                 .map(conversationMetaData -> conversationMetaData.uuid)
                 .noneMatch(uuid -> uuid.equals(conversation.metaData.uuid))
@@ -141,13 +141,13 @@ class ConversationsManagerTest {
         Conversation conversation = conversationsManager.getCurrentConversation();
         conversationsManager.newConversation();
         conversationsManager.deleteConversation(conversation.metaData.uuid);
-        assertTrue(conversationsManager.getConversationMetadata().values()
+        assertTrue(conversationsManager.getConversationMetadata()
                 .stream()
                 .map(conversationMetaData -> conversationMetaData.uuid)
                 .noneMatch(uuid -> uuid.equals(conversation.metaData.uuid))
         );
         conversationsManager = conversationManager();
-        assertTrue(conversationsManager.getConversationMetadata().values()
+        assertTrue(conversationsManager.getConversationMetadata()
                 .stream()
                 .map(conversationMetaData -> conversationMetaData.uuid)
                 .noneMatch(uuid -> uuid.equals(conversation.metaData.uuid))

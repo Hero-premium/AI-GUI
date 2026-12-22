@@ -41,6 +41,11 @@ public class ConversationsManager {
         return currentConversation;
     }
 
+    public boolean conversationExists(UUID uuid) {
+        Objects.requireNonNull(uuid, "uuid must not be null");
+        return conversationMetadata.containsKey(uuid);
+    }
+
     private void putInMaps(@NonNull Conversation conversation) {
         ConversationMetaData metaData = conversation.metaData;
         UUID uuid = metaData.uuid;
@@ -70,8 +75,10 @@ public class ConversationsManager {
      * @return an unmodifiable map of the conversations metadata,
      * those metadata are the same as in the database
      */
-    public Map<UUID, ConversationMetaData> getConversationMetadata() {
-        return Map.copyOf(conversationMetadata);
+    public List<ConversationMetaData> getConversationMetadata() {
+        return conversationMetadata.values().stream()
+                .sorted(Comparator.comparing(ConversationMetaData::getLastModifiedAt).reversed())
+                .toList();
     }
 
     /**

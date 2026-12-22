@@ -18,7 +18,10 @@ import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.*;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
 
 public class Program {
 
@@ -179,9 +182,7 @@ public class Program {
      * @return an ordered list (by the last modified date) of every conversation metadata
      */
     public List<ConversationMetaData> getConversations() {
-        return conversationsManager.getConversationMetadata().values().stream()
-                .sorted(Comparator.comparing(ConversationMetaData::getLastModifiedAt).reversed())
-                .toList();
+        return conversationsManager.getConversationMetadata();
     }
 
     /**
@@ -235,11 +236,19 @@ public class Program {
 
     /**
      *
+     * @param uuid the uuid of the conversation being looked for
+     * @return true if a conversation with this uuid exists, else false
+     */
+    public boolean conversationExists(UUID uuid) {
+        return conversationsManager.conversationExists(uuid);
+    }
+
+    /**
+     *
      * @return the currently selected model, null if non is selected
      */
     public String getSelectedModel() {
-        if (ai == null) return null;
-        return ai.modelName;
+        return ai == null ? null : ai.modelName;
     }
 
     /**

@@ -28,19 +28,20 @@ public class ConversationsController {
 
     @PostMapping("/rename")
     public void renameConversation(@RequestParam String uuid, @RequestParam String newName) {
-        UUID uuidObj = getUuidObj(uuid);
+
+        UUID uuidObj = vertifyUUID(uuid);
         server.getProgram().renameConversation(uuidObj, newName);
     }
 
     @PostMapping("/delete")
-    public void deleteConversation(@RequestParam String uuid) {
-        UUID uuidObj = getUuidObj(uuid);
+    public void deleteConversation(@RequestBody String uuid) {
+        UUID uuidObj = vertifyUUID(uuid);
         server.getProgram().deleteConversation(uuidObj);
     }
 
     @PostMapping("/set")
-    public void setConversation(@RequestParam String uuid) {
-        UUID uuidObj = getUuidObj(uuid);
+    public void setConversation(@RequestBody String uuid) {
+        UUID uuidObj = vertifyUUID(uuid);
         server.getProgram().setCurrentConversation(uuidObj);
     }
 
@@ -54,13 +55,15 @@ public class ConversationsController {
         return server.getProgram().newConversation();
     }
 
-    private static @NonNull UUID getUuidObj(String uuid) {
+    private @NonNull UUID vertifyUUID(String uuid) {
         UUID uuidObj;
         try {
             uuidObj = UUID.fromString(uuid);
         } catch (IllegalArgumentException _) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, uuid + " is not a valid UUID");
         }
+        if (!server.getProgram().conversationExists(uuidObj))
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "a conversation with " + uuid + " not found");
         return uuidObj;
     }
 }
