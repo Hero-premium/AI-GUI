@@ -146,3 +146,9 @@ function endLineOfThinking() {
     thinkingBubble = null;
 }
 
+export function wipeConversation() {
+    const messages = getMessagesDiv()
+    if (messages == null) return;
+    messages.replaceChildren();
+} 
+
