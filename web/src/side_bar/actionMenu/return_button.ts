@@ -12,7 +12,6 @@ function attachReturnButtonListener() {
 
 function onReturn(event: Event | null) {
     if (event != null) event.preventDefault();
-    console.log("Returning");
     const sideBar = getSideBar();
     if (sideBar == null) return;
     sideBar.classList.toggle("hidden");

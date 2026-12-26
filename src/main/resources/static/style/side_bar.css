@@ -7,7 +7,8 @@
     flex-direction: column;
 
     min-width: 0;
-    max-width: 5cm;
+    width: 5.5cm;
+    max-width: 5.5cm;
     height: 100dvh;
     max-height: 100dvh;
 
@@ -38,5 +39,28 @@
     border-radius: 0 16px 16px 0;
     width: 1.7rem;
     height: 1.5rem;
+}
+
+.actionButton {
+    font: inherit;
+    color: white;
+    background-color: #2e2e2e;
+    box-shadow: 0 0 0 6px rgb(0 0 0 / 10%);
+    height: 30px;
+    width: 4.2cm;
+    border-radius: 0.2rem;
+    border: none;
+    margin: 10px;
+}
+
+.actionButton:hover {
+    background-color: #444444;
+}
+
+#actionButtons {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
 }
 

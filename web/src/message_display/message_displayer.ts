@@ -149,6 +149,8 @@ function endLineOfThinking() {
 export function wipeConversation() {
     const messages = getMessagesDiv()
     if (messages == null) return;
+    endLineOfThinking();
+    endLine("");
     messages.replaceChildren();
 } 
 
