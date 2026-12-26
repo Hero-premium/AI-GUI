@@ -3,6 +3,7 @@ package io.github.hero_premium.clients.web;
 import io.github.hero_premium.clients.Client;
 import io.github.hero_premium.clients.ToSendMessage;
 import io.github.hero_premium.clients.web.sockets.ConnectionClosedException;
+import io.github.hero_premium.program.ConfigManager;
 import io.github.hero_premium.program.Program;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -13,6 +14,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.web.socket.TextMessage;
 
 import java.io.IOException;
+import java.util.Map;
 import java.util.Objects;
 
 import static io.github.hero_premium.clients.ToSendMessage.MessageType;
@@ -29,6 +31,10 @@ public class Server extends Client {
         springApplication.addInitializers(context ->
                 context.getBeanFactory().registerSingleton("server", this));
         springApplication.setHeadless(false);
+        if (!ConfigManager.serverLan())
+            springApplication.setDefaultProperties(
+                    Map.of("server.address", "127.0.0.1")
+            );
         var applicationContext = springApplication.run();
         LaunchHooks.launch(applicationContext::close);
     }
