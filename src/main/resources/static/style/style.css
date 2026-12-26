@@ -1,0 +1,28 @@
+body {
+    flex-grow: 0;
+
+    display: flex;
+    justify-content: center;
+    flex-direction: row;
+
+    font: 400 14px Arial;
+    background: linear-gradient(135deg, #000000, #271c2d);
+    height: 100dvh;
+    margin: 0;
+}
+
+#columnDiv{
+    margin-top: auto;
+    flex-grow: 0;
+    max-height: 100%;
+
+    width: 100%;
+    min-height: 0;
+
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    flex-direction: column;
+    max-width: 20cm;
+}
+

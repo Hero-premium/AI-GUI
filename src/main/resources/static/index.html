@@ -5,18 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>AI GUI</title>
     <script type="module" src="./dist/main.js"></script>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="messages.css">
+    <link rel="stylesheet" href="./style/style.css">
+    <link rel="stylesheet" href="./style/messages.css">
+    <link rel="stylesheet" href="./style/controllers_container.css">
 </head>
 <body>
-<div id="messages"></div>
-<div id="controllersContainer">
-    <select id="modelSelector" aria-label="model selector"></select>
-    <div id="messageSending">
-        <textarea id="inputBox" aria-label="send message" placeholder="send message..."></textarea>
-        <button id="sendButton">
-            <img src="resources/send_button.png" alt="Send">
-        </button>
+<div id="columnDiv">
+    <div id="messages"></div>
+    <div id="controllersContainer">
+        <select id="modelSelector" aria-label="model selector">
+            <option>loading...</option>
+        </select>
+        <div id="messageSending">
+            <textarea id="inputBox" aria-label="send message" placeholder="send message..."></textarea>
+            <button id="sendButton">
+                <img src="./style/resources/send_button.png" alt="Send">
+            </button>
+        </div>
     </div>
 </div>
 </body>
