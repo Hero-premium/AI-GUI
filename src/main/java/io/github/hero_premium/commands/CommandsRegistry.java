@@ -11,6 +11,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * all commands are registered here, also methods for finding and running them safely.
@@ -73,7 +75,9 @@ public final class CommandsRegistry {
      * @return the command return, a list of messages
      */
     public static @NotNull List<Requests.Message> findAndRunCommand(String givenCommand, Conversation conversation, Client client, LocalAi ai) {
-        Command command = findCommand(givenCommand);
+        Matcher matcher = Pattern.compile("\\S+").matcher(givenCommand);
+        String commandName = matcher.find() ? matcher.group() : "";
+        Command command = findCommand(commandName);
         LOGGER.debug("looking for command {}", givenCommand);
         if (command == null) {
             LOGGER.debug("could not find command {}", givenCommand);
