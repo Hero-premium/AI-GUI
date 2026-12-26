@@ -9,6 +9,6 @@ export async function newConversation() {
         if (!res.ok) return console.error("failed to fetch " + res.statusText);
         return await res.json();
     } catch (e) {
-
+        console.error(e);
     }
 }

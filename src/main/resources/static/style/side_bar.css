@@ -64,3 +64,32 @@
     align-items: center;
 }
 
+#conversationsList {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    list-style: none;
+    padding-left: 0;
+}
+
+
+.conversationButton {
+    font: inherit;
+
+    color: white;
+    background-color: #2e2e2e;
+    border-radius: 0.2rem;
+    border: none black;
+    height: 30px;
+    width: 4.2cm;
+
+    overflow: hidden;
+    margin: 5px;
+}
+
+.conversationButton:hover {
+    background-color: #444444;
+}
+
