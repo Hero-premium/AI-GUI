@@ -14,7 +14,7 @@ async function onSwitch(uuid: string, event: Event) {
     await loadMessages()
 }
 
-export async function loadConversations() {
+async function loadConversations() {
     const list = getConversationsOl();
     if (list == null) return;
     const conversations = await getConversationsFromServer();
@@ -28,4 +28,11 @@ export async function loadConversations() {
         li.appendChild(button);
         list.appendChild(li)
     }
+}
+
+export async function reloadConversations() {
+    const list = getConversationsOl();
+    if (list == null) return;
+    list.replaceChildren()
+    await loadConversations()
 }

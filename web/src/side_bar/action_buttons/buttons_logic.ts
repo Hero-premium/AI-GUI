@@ -2,7 +2,7 @@ import {getNewConversationButtons} from "./util.js";
 import {newConversation} from "./server_wrapper.js";
 import {wipeConversation} from "../../message_display/message_displayer.js";
 import {loadMessages} from "../../chat_handler/loader.js";
-import {loadConversations} from "../conversations/conversations_loader.js";
+import {reloadConversations} from "../conversations/conversations_loader.js";
 
 export function attachMainButtons() {
     newConversationButton()
@@ -19,5 +19,5 @@ async function onNewConversationButtonClick(event: Event) {
     wipeConversation()
     await newConversation()
     await loadMessages()
-    await loadConversations()
+    await reloadConversations()
 }

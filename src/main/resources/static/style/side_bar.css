@@ -60,14 +60,12 @@
 #actionButtons {
     display: flex;
     flex-direction: column;
-    justify-content: center;
     align-items: center;
 }
 
 #conversationsList {
     display: flex;
     flex-direction: column;
-    justify-content: center;
     align-items: center;
 
     list-style: none;
