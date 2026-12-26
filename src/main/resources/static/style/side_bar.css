@@ -1,0 +1,42 @@
+#sideBar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    max-width: 5cm;
+    height: 100dvh;
+    max-height: 100dvh;
+
+    background-image: linear-gradient(135deg, #000000, #271c2d);
+    scroll-behavior: smooth;
+    scrollbar-color: #2e2e2e #222;
+
+    transition: transform 0.2s;
+}
+
+#sideBar.hidden {
+    transform: translateX(-100%);
+}
+
+#conversationsList {
+    padding: 0;
+    overflow-y: scroll;
+}
+
+#returnButton {
+    position: absolute;
+    right: 0;
+    top: 0;
+    transform: translate(100%, 0);
+
+    border-color: black;
+    border-left: none;
+    border-radius: 0 16px 16px 0;
+    width: 1.7rem;
+    height: 1.5rem;
+}
+

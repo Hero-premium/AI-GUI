@@ -7,9 +7,17 @@
     <script type="module" src="./dist/main.js"></script>
     <link rel="stylesheet" href="./style/style.css">
     <link rel="stylesheet" href="./style/messages.css">
+    <link rel="stylesheet" href="./style/side_bar.css">
     <link rel="stylesheet" href="./style/controllers_container.css">
 </head>
 <body>
+<div id="sideBar" class="hidden">
+        <button id="returnButton"></button>
+    <div id="actionButtons">
+        <button id="newConversation">New conversation</button>
+    </div>
+    <ol id="conversationsList"></ol>
+</div>
 <div id="columnDiv">
     <div id="messages"></div>
     <div id="controllersContainer">
