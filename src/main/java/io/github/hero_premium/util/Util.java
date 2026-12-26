@@ -13,6 +13,15 @@ public final class Util {
 
     public static final HttpClient client = HttpClient.newHttpClient();
 
+    public static boolean strictBooleanParser(String bool) {
+        if ("true".equalsIgnoreCase(bool)) {
+            return true;
+        } else if ("false".equalsIgnoreCase(bool)) {
+            return false;
+        }
+        throw new IllegalArgumentException("Invalid boolean value: " + bool);
+    }
+
     private Util() {
         throw new AssertionError("no io.github.hero_premium.utilUtil instance for you!");
     }

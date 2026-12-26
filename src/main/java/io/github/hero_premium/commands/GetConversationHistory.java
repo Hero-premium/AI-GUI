@@ -11,11 +11,6 @@ import java.util.List;
 
 public class GetConversationHistory extends Command {
 
-    /**
-     *
-     * @throws NullPointerException     if commandLine was null
-     * @throws IllegalArgumentException if the command given does not start with /
-     */
     public GetConversationHistory() {
         super("/getConversationHistory");
     }
