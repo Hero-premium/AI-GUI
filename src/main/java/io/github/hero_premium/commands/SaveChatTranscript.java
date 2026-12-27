@@ -5,6 +5,7 @@ import io.github.hero_premium.Role;
 import io.github.hero_premium.clients.Client;
 import io.github.hero_premium.localais.LocalAi;
 import io.github.hero_premium.program.conversations.Conversation;
+import io.github.hero_premium.program.conversations.ConversationsManager;
 import io.github.hero_premium.util.Util;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -26,7 +27,7 @@ public class SaveChatTranscript extends Command {
     }
 
     @Override
-    protected @Nullable List<Requests.Message> runCommand(@NotNull Conversation conversation, Client client, String[] arguments, LocalAi ai) {
+    protected @Nullable List<Requests.Message> runCommand(@NotNull ConversationsManager conversationsManager, Client client, String[] arguments, LocalAi ai) {
         /*
         args:
         non: save a transcript named transcript.JSON to the working directory if it doesn't already exist
@@ -40,6 +41,7 @@ public class SaveChatTranscript extends Command {
         string then boolean then string:
          save a transcript with the name provided to the provided directory if a file with this name does not already exist
          */
+        Conversation conversation = conversationsManager.getCurrentConversation();
         return switch (arguments.length) {
             case 0 -> noArgs(conversation);
             case 1 -> saveTranscriptIfAbsent(conversation, arguments[0], WORKING_DIRECTORY);
