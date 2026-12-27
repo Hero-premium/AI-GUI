@@ -4,7 +4,7 @@ import io.github.hero_premium.Requests;
 import io.github.hero_premium.Role;
 import io.github.hero_premium.clients.Client;
 import io.github.hero_premium.localais.LocalAi;
-import io.github.hero_premium.program.conversations.Conversation;
+import io.github.hero_premium.program.conversations.ConversationsManager;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
@@ -57,7 +57,7 @@ public final class CommandsRegistry {
      * @param givenCommand the command line of the command
      * @return the command, null if the command doesn't exist
      * @throws NullPointerException if givenCommand was null
-     * @see #findAndRunCommand(String, Conversation, Client, LocalAi)
+     * @see #findAndRunCommand(String, ConversationsManager, Client, LocalAi)
      */
     public static Command findCommand(@NotNull String givenCommand) {
         Objects.requireNonNull(givenCommand, "givenCommand must not be null");
@@ -69,12 +69,12 @@ public final class CommandsRegistry {
      * returns a list containing one error message if the command was doesn't exist
      * returns an empty list if the command returned null
      *
-     * @param givenCommand the command to execute
-     * @param conversation           the current running conversation
-     * @param client       the current client
+     * @param givenCommand         the command to execute
+     * @param conversationsManager the conversationManager of this program
+     * @param client               the current client
      * @return the command return, a list of messages
      */
-    public static @NotNull List<Requests.Message> findAndRunCommand(String givenCommand, Conversation conversation, Client client, LocalAi ai) {
+    public static @NotNull List<Requests.Message> findAndRunCommand(String givenCommand, ConversationsManager conversationsManager, Client client, LocalAi ai) {
         Matcher matcher = Pattern.compile("\\S+").matcher(givenCommand);
         String commandName = matcher.find() ? matcher.group() : "";
         Command command = findCommand(commandName);
@@ -84,7 +84,7 @@ public final class CommandsRegistry {
             return List.of(new Requests.Message(Role.INFO, "invalid command, use /getAllCommands for all commands"));
         }
         LOGGER.debug("found {}", command);
-        List<Requests.Message> messages = command.runCommand(conversation, client, parseCommand(command, givenCommand), ai);
+        List<Requests.Message> messages = command.runCommand(conversationsManager, client, parseCommand(command, givenCommand), ai);
         return messages == null ? List.of() : messages;
     }
 

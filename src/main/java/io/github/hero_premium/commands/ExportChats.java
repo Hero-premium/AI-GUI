@@ -35,6 +35,7 @@ public class SaveChatTranscript extends Command {
 
         one string and one boolean:
          save a transcript with the name provided to the working directory if a file with this name does not already exist
+    protected @Nullable List<Requests.Message> runCommand(ConversationsManager conversationsManager, Client client, String[] arguments, LocalAi ai) {
 
         string then boolean then string:
          save a transcript with the name provided to the provided directory if a file with this name does not already exist

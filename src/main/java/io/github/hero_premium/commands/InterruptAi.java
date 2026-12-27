@@ -4,7 +4,7 @@ import io.github.hero_premium.Requests;
 import io.github.hero_premium.Role;
 import io.github.hero_premium.clients.Client;
 import io.github.hero_premium.localais.LocalAi;
-import io.github.hero_premium.program.conversations.Conversation;
+import io.github.hero_premium.program.conversations.ConversationsManager;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
@@ -17,7 +17,7 @@ public class InterruptAi extends Command {
     }
 
     @Override
-    protected @Nullable List<Requests.Message> runCommand(Conversation conversation, Client client, String[] arguments, @NonNull LocalAi ai) {
+    protected @Nullable List<Requests.Message> runCommand(ConversationsManager conversationsManager, Client client, String[] arguments, @NonNull LocalAi ai) {
         if (ai.isBusy()) {
             ai.interrupt();
             return null;

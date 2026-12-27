@@ -3,7 +3,7 @@ package io.github.hero_premium.commands;
 import io.github.hero_premium.Requests;
 import io.github.hero_premium.clients.Client;
 import io.github.hero_premium.localais.LocalAi;
-import io.github.hero_premium.program.conversations.Conversation;
+import io.github.hero_premium.program.conversations.ConversationsManager;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
@@ -87,7 +87,7 @@ class CommandsRegistryTest {
     private @NonNull Command createCommand(String command) {
         return new Command(command) {
             @Override
-            protected @NonNull List<Requests.Message> runCommand(Conversation conversation, Client client, String[] arguments, LocalAi ai) {
+            protected @Nullable List<Requests.Message> runCommand(ConversationsManager conversationsManager, Client client, String[] arguments, LocalAi ai) {
                 return List.of();
             }
         };

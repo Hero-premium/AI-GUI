@@ -105,7 +105,7 @@ public class Program {
         }
         String content = message.content();
         if (content == null || content.isBlank()) return;
-        if (handleCommands(content, conversationsManager.getCurrentConversation())) return;
+        if (handleCommands(content)) return;
 
         conversationsManager.chat(message, ai, requestOut -> chatHandler(requestOut, conversationsManager));
 
@@ -153,9 +153,9 @@ public class Program {
         }
     }
 
-    private boolean handleCommands(@NotNull String request, Conversation conversation) {
+    private boolean handleCommands(@NotNull String request) {
         if (!request.startsWith("/")) return false;
-        for (Message message : CommandsRegistry.findAndRunCommand(request, conversation, client, ai)) {
+        for (Message message : CommandsRegistry.findAndRunCommand(request, conversationsManager, client, ai)) {
             displayMessage(message);
         }
         return true;

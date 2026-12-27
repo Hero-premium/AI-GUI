@@ -3,7 +3,7 @@ package io.github.hero_premium.commands;
 import io.github.hero_premium.Requests;
 import io.github.hero_premium.clients.Client;
 import io.github.hero_premium.localais.LocalAi;
-import io.github.hero_premium.program.conversations.Conversation;
+import io.github.hero_premium.program.conversations.ConversationsManager;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -18,7 +18,7 @@ public class GetAllCommands extends Command {
     }
 
     @Override
-    protected @Nullable List<Requests.Message> runCommand(Conversation conversation, @NotNull Client client, String[] arguments, LocalAi ai) {
+    protected @Nullable List<Requests.Message> runCommand(ConversationsManager conversationsManager, @NotNull Client client, String[] arguments, LocalAi ai) {
         String s = CommandsRegistry.COMMANDS.values().stream()
                 .map(command -> command.toString() + "\n")
                 .collect(Collectors.joining());
