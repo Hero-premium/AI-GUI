@@ -29,16 +29,34 @@
 }
 
 #returnButton {
+    overflow: hidden;
+
     position: absolute;
     right: 0;
-    top: 0;
+    top: 3px;
     transform: translate(100%, 0);
 
-    border-color: black;
-    border-left: none;
     border-radius: 0 16px 16px 0;
     width: 1.7rem;
     height: 1.5rem;
+
+    cursor: pointer;
+    border: none #271c2d;
+    background-color: #271c2d;
+}
+
+#returnButton:hover {
+    background-color: #5d3f67;
+}
+
+#returnButton img {
+    max-width: 120%;
+    max-height: 120%;
+    transition: transform 0.5s;
+}
+
+#sideBar.hidden #returnButton img {
+    transform: rotate(180deg);
 }
 
 .actionButton {
