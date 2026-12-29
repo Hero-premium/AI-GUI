@@ -42,11 +42,11 @@
 
     cursor: pointer;
     border: none #271c2d;
-    background-color: #271c2d;
+    background-color: #33003e;
 }
 
 #returnButton:hover {
-    background-color: #5d3f67;
+    background-color: #56009d;
 }
 
 #returnButton img {
