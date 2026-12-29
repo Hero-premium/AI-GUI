@@ -53,13 +53,18 @@ public class Program {
     }
 
     public Program(@NotNull Client client, @Nullable LocalAi ai, @NotNull String sqlUrl) {
+        this(client, ai, sqlUrl, false);
+    }
+
+    Program(@NotNull Client client, @Nullable LocalAi ai, @NotNull String sqlUrl, boolean createNewConvoOnLaunch) {
         Objects.requireNonNull(client, "client must not be null");
-        this.conversationsManager = new ConversationsManager(sqlUrl);
+        this.conversationsManager = new ConversationsManager(sqlUrl, createNewConvoOnLaunch);
         this.ai = ai;
         Client varClient = Objects.requireNonNull(client.getClient(), "client.getClient() must not return null");
         this.client = varClient;
         varClient.setProgram(this);
     }
+
 
     /**
      * to set the current AI to the given AI.

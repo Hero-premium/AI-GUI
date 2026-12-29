@@ -8,22 +8,34 @@ import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Objects;
+import java.util.UUID;
 import java.util.function.Consumer;
 
 public class ConversationsManager {
 
-    private final Map<UUID, ConversationMetaData> conversationMetadata;
-    private final Map<UUID, Conversation> conversations = new HashMap<>();
+
+    @NonNull
     private volatile Conversation currentConversation;
     private final ConversationsDiskManager conversationsDiskManager;
-    private final String dataBaseName;
+    private final ConversationsCacheManager conversationsCacheManager;
 
-    public ConversationsManager(String dataBaseName) {
-        this.dataBaseName = Objects.requireNonNull(dataBaseName, "dataBaseName must not be null");
+//    public ConversationsManager(String dataBaseName) {
+//        this(dataBaseName, false);
+//    }
+
+    public ConversationsManager(String dataBaseName, boolean createNewConvoOnLaunch) {
+        Objects.requireNonNull(dataBaseName, "dataBaseName must not be null");
         this.conversationsDiskManager = new ConversationsDiskManager(dataBaseName);
-        conversationMetadata = conversationsDiskManager.loadConversationsMetadata();
-        currentConversation = newConversation();
+        this.conversationsCacheManager = new ConversationsCacheManager(conversationsDiskManager.loadConversationsMetadata(), dataBaseName);
+        var conversation = conversationsCacheManager.getLatestConversation();
+        if (createNewConvoOnLaunch) {
+            currentConversation = newConversation();
+        } else {
+            currentConversation = conversation == null ? newConversation() : conversation;
+        }
     }
 
 
@@ -34,23 +46,9 @@ public class ConversationsManager {
         return currentConversation;
     }
 
-    private @NotNull Conversation newConversation(String dataBaseName) {
-        currentConversation = new Conversation(ConversationMetaData.createWithDefaults(), dataBaseName, Conversation.DEFAULT_SYSTEM_PROMPT);
-        putInMaps(currentConversation);
-        conversationsDiskManager.newConversation(currentConversation.metaData);
-        return currentConversation;
-    }
-
     public boolean conversationExists(UUID uuid) {
         Objects.requireNonNull(uuid, "uuid must not be null");
-        return conversationMetadata.containsKey(uuid);
-    }
-
-    private void putInMaps(@NonNull Conversation conversation) {
-        ConversationMetaData metaData = conversation.metaData;
-        UUID uuid = metaData.uuid;
-        conversationMetadata.put(uuid, metaData);
-        conversations.put(uuid, conversation);
+        return conversationsCacheManager.conversationExists(uuid);
     }
 
     /**
@@ -59,7 +57,9 @@ public class ConversationsManager {
      * @return the newly created conversation
      */
     public @NotNull Conversation newConversation() {
-        return newConversation(dataBaseName);
+        currentConversation = conversationsCacheManager.newConversation();
+        conversationsDiskManager.newConversation(currentConversation.metaData);
+        return currentConversation;
     }
 
     /**
@@ -68,7 +68,7 @@ public class ConversationsManager {
      * @throws NoSuchElementException if this uuid does not exist.
      */
     public void setCurrentConversation(UUID uuid) {
-        currentConversation = ensureConvoExists(uuid);
+        currentConversation = conversationsCacheManager.getConversation(uuid);
     }
 
     /**
@@ -76,9 +76,7 @@ public class ConversationsManager {
      * those metadata are the same as in the database and are ordered by the last modifed date
      */
     public List<ConversationMetaData> getConversationMetadata() {
-        return conversationMetadata.values().stream()
-                .sorted(Comparator.comparing(ConversationMetaData::getLastModifiedAt).reversed())
-                .toList();
+        return conversationsCacheManager.getConversationMetadata();
     }
 
     /**
@@ -90,18 +88,8 @@ public class ConversationsManager {
      * @throws NoSuchElementException if this uuid does not exist.
      */
     public void renameConversation(UUID conversationUuid, String newTitle) {
-        ensureConvoExists(conversationUuid).metaData.setTitle(newTitle);
+        conversationsCacheManager.getConversation(conversationUuid).metaData.setTitle(newTitle);
         conversationsDiskManager.renameConversation(conversationUuid, newTitle);
-    }
-
-    private @NonNull Conversation ensureConvoExists(UUID conversationUuid) {
-        Conversation conversation = conversations.get(conversationUuid);
-        if (conversation != null) return conversation;
-        var metadata = conversationMetadata.get(conversationUuid);
-        if (metadata == null) throw new NoSuchElementException("the uuid " + conversationUuid + " does not exist");
-        conversation = new Conversation(metadata, dataBaseName, Conversation.DEFAULT_SYSTEM_PROMPT);
-        conversations.put(conversation.metaData.uuid, conversation);
-        return conversation;
     }
 
     /**
@@ -125,7 +113,11 @@ public class ConversationsManager {
             }
         }
         updateLastModified(conversation);
-        conversation.chat(messages, ai, outConsumer);
+        conversation.chat(messages, ai, requestOut -> {
+            outConsumer.accept(requestOut);
+            if (requestOut.done())
+                updateLastModified(conversation);
+        });
     }
 
     private void updateLastModified(@NonNull Conversation conversation) {
@@ -154,19 +146,15 @@ public class ConversationsManager {
      * @throws NoSuchElementException if this uuid does not exist.
      */
     public void deleteConversation(UUID conversationUuid) {
-        Conversation conversation = ensureConvoExists(conversationUuid);
-        UUID uuid = conversation.metaData.uuid;
-        conversations.remove(uuid);
-        conversationMetadata.remove(uuid);
-        if (currentConversation.equals(conversation)) {
-            if (!conversations.isEmpty())
-                currentConversation = conversations.values().iterator().next();
-            else if (!conversationMetadata.isEmpty())
-                currentConversation = new Conversation(conversationMetadata.values().iterator().next(), dataBaseName, Conversation.DEFAULT_SYSTEM_PROMPT);
-            else
-                currentConversation = newConversation();
-        }
-        conversation.deleteConversation();
+        Conversation conversationToDel = conversationsCacheManager.getConversation(conversationUuid);
+        UUID uuid = conversationToDel.metaData.uuid;
         conversationsDiskManager.deleteConversation(uuid);
+        conversationsCacheManager.removeConversation(uuid);
+        if (currentConversation.equals(conversationToDel)) {
+            var conversation = conversationsCacheManager.getLatestConversation();
+            currentConversation = conversation == null ? newConversation() : conversation;
+        }
+        conversationToDel.deleteConversation();
+
     }
 }
