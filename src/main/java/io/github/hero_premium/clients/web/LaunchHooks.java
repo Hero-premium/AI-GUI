@@ -56,7 +56,7 @@ public final class LaunchHooks {
         try {
             SystemTray.getSystemTray().add(trayIcon);
         } catch (AWTException e) {
-            LOGGER.warn("something went wrong while setting the trey", e);
+            LOGGER.warn("something went wrong while setting the tray", e);
         }
     }
 
