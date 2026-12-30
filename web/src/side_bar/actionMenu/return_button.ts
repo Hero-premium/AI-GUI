@@ -1,4 +1,5 @@
-import {getReturnButton, getSideBar} from "./util.js";
+import {getReturnButton} from "./util.js";
+import {getSideBar} from "../util.js";
 
 export function attachMenuButtons() {
     attachReturnButtonListener()

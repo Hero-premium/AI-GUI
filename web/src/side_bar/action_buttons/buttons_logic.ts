@@ -3,6 +3,7 @@ import {newConversation} from "./server_wrapper.js";
 import {wipeConversation} from "../../message_display/message_displayer.js";
 import {loadMessages} from "../../chat_handler/loader.js";
 import {reloadConversations} from "../conversations/conversations_loader.js";
+import {getSideBar} from "../util.js";
 
 export function attachMainButtons() {
     newConversationButton()
@@ -20,4 +21,7 @@ async function onNewConversationButtonClick(event: Event) {
     await newConversation()
     await loadMessages()
     await reloadConversations()
+    const sideBar = getSideBar();
+    if (sideBar == null) return;
+    sideBar.classList.add("hidden");
 }

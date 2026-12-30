@@ -4,6 +4,3 @@ export function getReturnButton() {
     return getElement("returnButton", HTMLButtonElement);
 }
 
-export function getSideBar() {
-    return getElement("sideBar", HTMLDivElement)
-}
