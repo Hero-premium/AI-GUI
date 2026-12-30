@@ -1,7 +1,8 @@
 #controllersContainer {
-    width: 100%;
     min-height: 0;
     max-height: 100%;
+    width: 100%;
+    min-width: 0;
 
     display: flex;
     justify-content: center;
@@ -10,18 +11,6 @@
     box-sizing: border-box;
     padding-bottom: 2dvh;
     padding-right: 3dvw;
-}
-
-#messageSending {
-    flex: 1;
-    min-width: 0;
-    width: 100%;
-
-    display: flex;
-    justify-content: center;
-    align-items: flex-end;
-
-    max-width: 20cm;
 }
 
 #inputBox {
