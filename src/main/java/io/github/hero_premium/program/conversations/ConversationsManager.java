@@ -22,20 +22,12 @@ public class ConversationsManager {
     private final ConversationsDiskManager conversationsDiskManager;
     private final ConversationsCacheManager conversationsCacheManager;
 
-//    public ConversationsManager(String dataBaseName) {
-//        this(dataBaseName, false);
-//    }
-
-    public ConversationsManager(String dataBaseName, boolean createNewConvoOnLaunch) {
+    public ConversationsManager(String dataBaseName) {
         Objects.requireNonNull(dataBaseName, "dataBaseName must not be null");
         this.conversationsDiskManager = new ConversationsDiskManager(dataBaseName);
         this.conversationsCacheManager = new ConversationsCacheManager(conversationsDiskManager.loadConversationsMetadata(), dataBaseName);
         var conversation = conversationsCacheManager.getLatestConversation();
-        if (createNewConvoOnLaunch) {
-            currentConversation = newConversation();
-        } else {
-            currentConversation = conversation == null ? newConversation() : conversation;
-        }
+        currentConversation = conversation == null ? newConversation() : conversation;
     }
 
 

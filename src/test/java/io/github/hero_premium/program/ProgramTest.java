@@ -150,7 +150,9 @@ class ProgramTest {
     private final FakeAi ai = new FakeAi();
 
     private Program program() {
-        return new Program(client, ai, Constants.TO_MEMORY_URL, true);
+        Program program = new Program(client, ai, Constants.TO_MEMORY_URL);
+        program.newConversation();
+        return program;
     }
 
     // ---------------------------------------------------------------

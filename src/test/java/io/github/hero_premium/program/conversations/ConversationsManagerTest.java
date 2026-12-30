@@ -18,7 +18,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ConversationsManagerTest {
 
     private static ConversationsManager conversationManager() {
-        return new ConversationsManager(Constants.TO_MEMORY_URL, true);
+        ConversationsManager conversationsManager = new ConversationsManager(Constants.TO_MEMORY_URL);
+        conversationsManager.newConversation();
+        return conversationsManager;
     }
 
     private static class FakeAi extends LocalAi {
