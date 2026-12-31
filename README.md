@@ -1,4 +1,5 @@
 [![Java CI](https://github.com/Hero-premium/AI-GUI/actions/workflows/build.yml/badge.svg)](https://github.com/Hero-premium/AI-GUI/actions/workflows/build.yml)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
 # AI-GUI
 
@@ -7,6 +8,15 @@ A layer between Ollama and the user that adds tools and commands and a client, m
 # how to download it?
 
 go to the [Release page](https://github.com/Hero-premium/AI-GUI/releases) and download the latest release for your OS.
+
+something like **Smart App Control** on Windows might block the launch of the app, if that happens please download the
+app ending in .jar instead.
+
+if you needed the jar, please download Java, version 25,
+from [Oracle](https://www.oracle.com/java/technologies/downloads/#java25)
+or [Adoptium](https://adoptium.net/temurin/releases?version=25&os=any&arch=any)
+
+this is happening because Windows may block apps who are unsigned, like this one.
 
 # How to run it?
 
@@ -17,7 +27,7 @@ capabilities (e.g. llama3.2:3b or qwen3:4b) using
 ollama pull <model_name>
 ```
 
-also in case you don't have a model
+in case you don't have a model
 
 now there should be a tray with ollama logo in the mini menu, if there isn't run
 
@@ -52,11 +62,10 @@ when you first launch the app, you'll notice it created 2 files, `sqlite.db` and
 
 the first one is where all your conversations are saved, if you delete it **all of your conversations will be deleted**.
 
-the second contains the apps settings, for now it only has one field for now, `serverLan` you may edit the file in notepad or
-similar.
+the second contains the apps settings, it only has one field for now, `serverLan` you may edit the file.
 
-if you change the field to true, the server the app started will be available on LAN, so you can use it on your phone
-for example.
+if you change the field to true, the server the app started will be available on LAN, so you can use it on another
+device, like your phone.
 
 **but be aware, anyone on your network can connect with no protection, they can see your conversations, chat with the
 AIs, and run commands as if they were you**
@@ -67,23 +76,12 @@ this app is designed for one person use, if anybody might connect, please leave 
 
 this app have two more interfaces, one uses normal GUI and the other runs in a terminal
 
-they're `io.github.hero_premium.clients.javafx.JavaFx` and `io.github.hero_premium.clients.ScannerInput`
+they're `io.github.hero_premium.clients.javafx.JavaFX` and `io.github.hero_premium.clients.ScannerInput`
 
-Open a terminal in the app's folder and add the client's name after the launcher.
+to access them, launch the app from a terminal and pass the client name as an argument.
 
-Windows:
-
-```
-bin\<launcherName>.bat <clientName>
-```
-
-macOS/Linux:
-
-```
-bin/<launcherName> <clientName>
-```
-
-disclaimer: the other two clients are poorly maintained and are missing lots of features.
+disclaimer: the other two clients are poorly maintained and are missing lots of features, don't use them unless you have
+a reason to, they might even be removed in te future.
 
 # extra features
 
