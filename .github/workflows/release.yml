@@ -42,9 +42,26 @@ jobs:
           if-no-files-found: error
 
   build:
-    name: Build Spring Boot JAR
+    name: Build for ${{ matrix.platform }}
     needs: typescript
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: linux
+            installer_type: deb
+            installer_ext: deb
+          - os: windows-latest
+            platform: windows
+            installer_type: exe
+            installer_ext: exe
+          - os: macos-latest
+            platform: macos
+            installer_type: dmg
+            installer_ext: dmg
 
     steps:
       - name: Check out repository
@@ -65,17 +82,29 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Build JAR
+      - name: Build JAR (Linux/macOS)
+        if: runner.os != 'Windows'
+        shell: bash
         run: bash ./gradlew bootJar
 
-      - name: Select executable JAR
+      - name: Build JAR (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: .\gradlew.bat bootJar
+
+      # Find the executable Spring Boot JAR and prepare it for jpackage.
+      - name: Prepare packaging (Linux/macOS)
+        if: runner.os != 'Windows'
+        shell: bash
         run: |
           set -euo pipefail
 
           jar_file=""
+
           for candidate in build/libs/*.jar; do
             [[ -f "$candidate" ]] || continue
             [[ "$candidate" == *-plain.jar ]] && continue
+
             jar_file="$candidate"
             break
           done
@@ -85,14 +114,64 @@ jobs:
             exit 1
           fi
 
-          mkdir -p dist
-          cp "$jar_file" dist/
+          mkdir -p package-input dist
+          cp "$jar_file" package-input/
 
+          echo "APP_JAR=$(basename "$jar_file")" >> "$GITHUB_ENV"
+
+      - name: Prepare packaging (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $jar = Get-ChildItem build/libs -Filter '*.jar' -File |
+            Where-Object { $_.Name -notlike '*-plain.jar' } |
+            Select-Object -First 1
+
+          if ($null -eq $jar) {
+            throw "Executable JAR not found."
+          }
+
+          New-Item -ItemType Directory -Force package-input, dist | Out-Null
+          Copy-Item $jar.FullName package-input/
+
+          "APP_JAR=$($jar.Name)" >> $env:GITHUB_ENV
+
+      - name: Create installer (Linux/macOS)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          jpackage \
+            --type "${{ matrix.installer_type }}" \
+            --name AI-GUI \
+            --input package-input \
+            --main-jar "$APP_JAR" \
+            --dest dist
+
+      - name: Create installer (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          jpackage `
+            --type "${{ matrix.installer_type }}" `
+            --name AI-GUI `
+            --input package-input `
+            --main-jar "$env:APP_JAR" `
+            --dest dist
+
+      # Keep one standalone JAR as a fallback.
       - name: Upload standalone JAR
+        if: matrix.platform == 'windows'
         uses: actions/upload-artifact@v7
         with:
           name: release-jar
-          path: dist/*.jar
+          path: package-input/*.jar
+          if-no-files-found: error
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-${{ matrix.platform }}
+          path: dist/*.${{ matrix.installer_ext }}
           if-no-files-found: error
 
   publish:
