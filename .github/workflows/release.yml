@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   typescript:
-    name: Type-check web
+    name: Build web TypeScript
     runs-on: ubuntu-latest
 
     defaults:
@@ -31,28 +31,30 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Type-check
-        run: npx tsc --noEmit
+      - name: Type-check and compile TypeScript
+        run: npx tsc --noEmit false --outDir dist
+
+      - name: Upload compiled JS
+        uses: actions/upload-artifact@v7
+        with:
+          name: web-assets
+          path: web/dist
+          if-no-files-found: error
 
   build:
-    name: Build for ${{ matrix.platform }}
+    name: Build Spring Boot JAR
     needs: typescript
-    runs-on: ${{ matrix.os }}
-
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-latest
-            platform: linux
-          - os: windows-latest
-            platform: windows
-          - os: macos-latest
-            platform: macos
+    runs-on: ubuntu-latest
 
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
+
+      - name: Download compiled JS into Spring static resources
+        uses: actions/download-artifact@v8
+        with:
+          name: web-assets
+          path: src/main/resources/static
 
       - name: Set up JDK 25
         uses: actions/setup-java@v6
@@ -63,29 +65,17 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Build JAR (Linux/macOS)
-        if: runner.os != 'Windows'
-        shell: bash
+      - name: Build JAR
         run: bash ./gradlew bootJar
 
-      - name: Build JAR (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: .\gradlew.bat bootJar
-
-      # Find the executable Spring Boot JAR and prepare it for jpackage.
-      - name: Prepare packaging (Linux/macOS)
-        if: runner.os != 'Windows'
-        shell: bash
+      - name: Select executable JAR
         run: |
           set -euo pipefail
 
           jar_file=""
-
           for candidate in build/libs/*.jar; do
             [[ -f "$candidate" ]] || continue
             [[ "$candidate" == *-plain.jar ]] && continue
-
             jar_file="$candidate"
             break
           done
@@ -95,86 +85,14 @@ jobs:
             exit 1
           fi
 
-          mkdir -p package-input dist
-          cp "$jar_file" package-input/
+          mkdir -p dist
+          cp "$jar_file" dist/
 
-          echo "APP_JAR=$(basename "$jar_file")" >> "$GITHUB_ENV"
-
-      - name: Prepare packaging (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $jar = Get-ChildItem build/libs -Filter '*.jar' -File |
-            Where-Object { $_.Name -notlike '*-plain.jar' } |
-            Select-Object -First 1
-
-          if ($null -eq $jar) {
-            throw "Executable JAR not found."
-          }
-
-          New-Item -ItemType Directory -Force package-input, dist | Out-Null
-          Copy-Item $jar.FullName package-input/
-
-          "APP_JAR=$($jar.Name)" >> $env:GITHUB_ENV
-
-      - name: Create application image (Linux/macOS)
-        if: runner.os != 'Windows'
-        shell: bash
-        run: |
-          jpackage \
-            --type app-image \
-            --name AI-GUI \
-            --input package-input \
-            --main-jar "$APP_JAR" \
-            --dest dist
-
-      - name: Create application image (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          jpackage `
-            --type app-image `
-            --name AI-GUI `
-            --input package-input `
-            --main-jar "$env:APP_JAR" `
-            --dest dist
-
-      # Archive application images.
-      - name: Archive Linux application
-        if: runner.os == 'Linux'
-        working-directory: dist
-        run: zip -r "$GITHUB_WORKSPACE/AI-GUI-linux.zip" AI-GUI
-
-      - name: Archive Windows application
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          Compress-Archive `
-            -Path dist/AI-GUI `
-            -DestinationPath AI-GUI-windows.zip `
-            -Force
-
-      - name: Archive macOS application
-        if: runner.os == 'macOS'
-        run: |
-          ditto -c -k --sequesterRsrc --keepParent \
-            dist/AI-GUI.app \
-            AI-GUI-macos.zip
-
-      # Keep one standalone JAR as a fallback.
       - name: Upload standalone JAR
-        if: matrix.platform == 'windows'
         uses: actions/upload-artifact@v7
         with:
           name: release-jar
-          path: package-input/*.jar
-          if-no-files-found: error
-
-      - name: Upload application archive
-        uses: actions/upload-artifact@v7
-        with:
-          name: release-${{ matrix.platform }}
-          path: AI-GUI-${{ matrix.platform }}.zip
+          path: dist/*.jar
           if-no-files-found: error
 
   publish:
