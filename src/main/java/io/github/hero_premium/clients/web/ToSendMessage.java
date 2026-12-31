@@ -1,4 +1,4 @@
-package io.github.hero_premium.clients;
+package io.github.hero_premium.clients.web;
 
 import io.github.hero_premium.util.Util;
 import org.jetbrains.annotations.Contract;

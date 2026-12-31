@@ -3,7 +3,6 @@ package io.github.hero_premium.clients.web;
 import io.github.hero_premium.Requests;
 import io.github.hero_premium.Role;
 import io.github.hero_premium.clients.Client;
-import io.github.hero_premium.clients.ToSendMessage;
 import io.github.hero_premium.util.Util;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
@@ -12,7 +11,7 @@ import org.springframework.web.socket.TextMessage;
 import java.util.ArrayList;
 import java.util.List;
 
-import static io.github.hero_premium.clients.ToSendMessage.MessageType;
+import static io.github.hero_premium.clients.web.ToSendMessage.MessageType;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 

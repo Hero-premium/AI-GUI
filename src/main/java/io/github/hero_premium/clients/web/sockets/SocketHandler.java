@@ -1,7 +1,7 @@
 package io.github.hero_premium.clients.web.sockets;
 
 import com.google.gson.JsonSyntaxException;
-import io.github.hero_premium.clients.ToSendMessage;
+import io.github.hero_premium.clients.web.ToSendMessage;
 import io.github.hero_premium.clients.web.Server;
 import io.github.hero_premium.util.Util;
 import org.jspecify.annotations.NonNull;

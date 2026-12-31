@@ -1,7 +1,6 @@
 package io.github.hero_premium.clients.web;
 
 import io.github.hero_premium.clients.Client;
-import io.github.hero_premium.clients.ToSendMessage;
 import io.github.hero_premium.clients.web.sockets.ConnectionClosedException;
 import io.github.hero_premium.program.ConfigManager;
 import io.github.hero_premium.program.Program;
@@ -17,8 +16,8 @@ import java.io.IOException;
 import java.util.Map;
 import java.util.Objects;
 
-import static io.github.hero_premium.clients.ToSendMessage.MessageType;
-import static io.github.hero_premium.clients.ToSendMessage.doneThinking;
+import static io.github.hero_premium.clients.web.ToSendMessage.MessageType;
+import static io.github.hero_premium.clients.web.ToSendMessage.doneThinking;
 
 
 public class Server extends Client {
