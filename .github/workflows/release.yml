@@ -32,13 +32,13 @@ jobs:
         run: npm ci
 
       - name: Type-check and compile TypeScript
-        run: npx tsc --noEmit false --outDir dist
+        run: npx tsc
 
       - name: Upload compiled JS
         uses: actions/upload-artifact@v7
         with:
           name: web-assets
-          path: web/dist
+          path: src/main/resources/static/dist
           if-no-files-found: error
 
   build:
@@ -52,16 +52,16 @@ jobs:
         include:
           - os: ubuntu-latest
             platform: linux
-            installer_type: deb
-            installer_ext: deb
+            package_type: app-image
+            package_ext: zip
           - os: windows-latest
             platform: windows
-            installer_type: exe
-            installer_ext: exe
+            package_type: msi
+            package_ext: msi
           - os: macos-latest
             platform: macos
-            installer_type: dmg
-            installer_ext: dmg
+            package_type: app-image
+            package_ext: zip
 
     steps:
       - name: Check out repository
@@ -71,7 +71,7 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: web-assets
-          path: src/main/resources/static
+          path: src/main/resources/static/dist
 
       - name: Set up JDK 25
         uses: actions/setup-java@v6
@@ -136,27 +136,49 @@ jobs:
 
           "APP_JAR=$($jar.Name)" >> $env:GITHUB_ENV
 
-      - name: Create installer (Linux/macOS)
+      - name: Create portable app image (Linux/macOS)
         if: runner.os != 'Windows'
         shell: bash
         run: |
+          set -euo pipefail
+
           jpackage \
-            --type "${{ matrix.installer_type }}" \
+            --type "${{ matrix.package_type }}" \
             --name AI-GUI \
             --input package-input \
             --main-jar "$APP_JAR" \
             --dest dist
+
+      - name: Archive Linux application
+        if: runner.os == 'Linux'
+        working-directory: dist
+        run: zip -r AI-GUI-linux.zip AI-GUI
+
+      - name: Archive macOS application
+        if: runner.os == 'macOS'
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent \
+            dist/AI-GUI.app \
+            dist/AI-GUI-macos.zip
 
       - name: Create installer (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           jpackage `
-            --type "${{ matrix.installer_type }}" `
+            --type "${{ matrix.package_type }}" `
             --name AI-GUI `
             --input package-input `
             --main-jar "$env:APP_JAR" `
+            --win-per-user-install `
+            --win-shortcut `
             --dest dist
+
+          $msi = Get-ChildItem dist -Filter '*.msi' -File | Select-Object -First 1
+          if ($null -eq $msi) {
+            throw "MSI installer not found."
+          }
+          Move-Item -Path $msi.FullName -Destination "dist/AI-GUI-windows-installer.msi" -Force
 
       # Keep one standalone JAR as a fallback.
       - name: Upload standalone JAR
@@ -167,11 +189,11 @@ jobs:
           path: package-input/*.jar
           if-no-files-found: error
 
-      - name: Upload installer
+      - name: Upload package
         uses: actions/upload-artifact@v7
         with:
           name: release-${{ matrix.platform }}
-          path: dist/*.${{ matrix.installer_ext }}
+          path: dist/*.${{ matrix.package_ext }}
           if-no-files-found: error
 
   publish:
