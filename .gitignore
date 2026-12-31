@@ -6,6 +6,7 @@ build/
 .kotlin
 *.db
 *.sqlite
+logs/
 *.log.*
 *.log
 dist/
