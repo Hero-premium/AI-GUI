@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   typescript:
@@ -65,7 +65,8 @@ jobs:
 
       - name: Build JAR (Linux/macOS)
         if: runner.os != 'Windows'
-        run: ./gradlew bootJar
+        shell: bash
+        run: bash ./gradlew bootJar
 
       - name: Build JAR (Windows)
         if: runner.os == 'Windows'
