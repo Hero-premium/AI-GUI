@@ -1,0 +1,202 @@
+name: release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  typescript:
+    name: Type-check web
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: web
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check
+        run: npx tsc --noEmit
+
+  build:
+    name: Build for ${{ matrix.platform }}
+    needs: typescript
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: linux
+          - os: windows-latest
+            platform: windows
+          - os: macos-latest
+            platform: macos
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Build JAR (Linux/macOS)
+        if: runner.os != 'Windows'
+        run: ./gradlew bootJar
+
+      - name: Build JAR (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: .\gradlew.bat bootJar
+
+      # Find the executable Spring Boot JAR and prepare it for jpackage.
+      - name: Prepare packaging (Linux/macOS)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          jar_file=""
+
+          for candidate in build/libs/*.jar; do
+            [[ -f "$candidate" ]] || continue
+            [[ "$candidate" == *-plain.jar ]] && continue
+
+            jar_file="$candidate"
+            break
+          done
+
+          if [[ -z "$jar_file" ]]; then
+            echo "Executable JAR not found."
+            exit 1
+          fi
+
+          mkdir -p package-input dist
+          cp "$jar_file" package-input/
+
+          echo "APP_JAR=$(basename "$jar_file")" >> "$GITHUB_ENV"
+
+      - name: Prepare packaging (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $jar = Get-ChildItem build/libs -Filter '*.jar' -File |
+            Where-Object { $_.Name -notlike '*-plain.jar' } |
+            Select-Object -First 1
+
+          if ($null -eq $jar) {
+            throw "Executable JAR not found."
+          }
+
+          New-Item -ItemType Directory -Force package-input, dist | Out-Null
+          Copy-Item $jar.FullName package-input/
+
+          "APP_JAR=$($jar.Name)" >> $env:GITHUB_ENV
+
+      - name: Create application image (Linux/macOS)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          jpackage \
+            --type app-image \
+            --name AI-GUI \
+            --input package-input \
+            --main-jar "$APP_JAR" \
+            --dest dist
+
+      - name: Create application image (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          jpackage `
+            --type app-image `
+            --name AI-GUI `
+            --input package-input `
+            --main-jar "$env:APP_JAR" `
+            --dest dist
+
+      # Archive application images.
+      - name: Archive Linux application
+        if: runner.os == 'Linux'
+        working-directory: dist
+        run: zip -r "$GITHUB_WORKSPACE/AI-GUI-linux.zip" AI-GUI
+
+      - name: Archive Windows application
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Compress-Archive `
+            -Path dist/AI-GUI `
+            -DestinationPath AI-GUI-windows.zip `
+            -Force
+
+      - name: Archive macOS application
+        if: runner.os == 'macOS'
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent \
+            dist/AI-GUI.app \
+            AI-GUI-macos.zip
+
+      # Keep one standalone JAR as a fallback.
+      - name: Upload standalone JAR
+        if: matrix.platform == 'windows'
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-jar
+          path: package-input/*.jar
+          if-no-files-found: error
+
+      - name: Upload application archive
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-${{ matrix.platform }}
+          path: AI-GUI-${{ matrix.platform }}.zip
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'release'
+    name: Publish release assets
+    needs: build
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: release-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Upload assets to GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ github.event.release.tag_name }}
+          files: release-assets/*
+          fail_on_unmatched_files: true
+          token: ${{ secrets.GITHUB_TOKEN }}

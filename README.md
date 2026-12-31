@@ -14,7 +14,7 @@ app ending in .jar instead.
 
 if you needed the jar, please download Java, version 25,
 from [Oracle](https://www.oracle.com/java/technologies/downloads/#java25)
-or [Adoptium](https://adoptium.net/temurin/releases?version=25&os=any&arch=any)
+or [Adoptium](https://adoptium.net/temurin/releases?version=25&os=any&arch=any) (I personally prefer Adoptium)
 
 this is happening because Windows may block apps who are unsigned, like this one.
 
@@ -42,7 +42,7 @@ and keep that terminal alive.
 now you may double-click the app, it should start a tray in the mini menu and launch your browser  
 with a page like this:
 
-<img width="800" alt="main-screen-ss" src="docs/main-screen-ss.png" />
+<img width="1393" alt="main-screen-ss" src="docs/main-screen-ss.png" />
 
 now that you have everything running, you may chat with the model.
 
@@ -81,7 +81,7 @@ they're `io.github.hero_premium.clients.javafx.JavaFX` and `io.github.hero_premi
 to access them, launch the app from a terminal and pass the client name as an argument.
 
 disclaimer: the other two clients are poorly maintained and are missing lots of features, don't use them unless you have
-a reason to, they might even be removed in te future.
+a reason to, they might even be removed in the future.
 
 # extra features
 
