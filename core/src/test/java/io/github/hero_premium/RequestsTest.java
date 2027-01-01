@@ -1,0 +1,34 @@
+package io.github.hero_premium;
+
+import io.github.hero_premium.tools.ToolsInformation;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class RequestsTest {
+
+    @Test
+    void noMessage() {
+        Requests.Message message = new Requests.Message(Role.INFO, null, null, null, null);
+        assertTrue(message.noContentOrToolCalls());
+    }
+    @Test
+    void contentButNoToolCalls(){
+        Requests.Message message = new Requests.Message(Role.INFO, "hi", null, null, null);
+        assertFalse(message.noContentOrToolCalls());
+    }
+
+    @Test
+    void noContentButWithToolCalls(){
+        Requests.Message message = new Requests.Message(Role.INFO, null, null, List.of(new ToolsInformation.ToolCall("", null)), null);
+        assertFalse(message.noContentOrToolCalls());
+    }
+
+    @Test
+    void noContentButNoToolCalls(){
+        Requests.Message message = new Requests.Message(Role.INFO, "", null, List.of(), null);
+        assertTrue(message.noContentOrToolCalls());
+    }
+}

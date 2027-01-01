@@ -1,0 +1,1 @@
+io.github.hero_premium.commands.FakeCommand
