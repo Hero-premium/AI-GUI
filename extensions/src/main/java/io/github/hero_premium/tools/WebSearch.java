@@ -1,11 +1,12 @@
 package io.github.hero_premium.tools;
 
+import io.github.hero_premium.program.loading.Extension;
 import io.github.hero_premium.tools.websearch.SourceCatalog;
 
 import java.util.Map;
 
 import static io.github.hero_premium.tools.websearch.SourceCatalog.SOURCES;
-
+@Extension
 public class WebSearch extends Tool {
 
     public WebSearch() {

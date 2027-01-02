@@ -7,6 +7,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-websocket")
     implementation("com.ezylang:EvalEx:3.7.0")
     implementation(project(":core"))
+    annotationProcessor(project(":core"))
 }
 
 jacoco {

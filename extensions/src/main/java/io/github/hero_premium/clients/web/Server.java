@@ -4,6 +4,7 @@ import io.github.hero_premium.clients.Client;
 import io.github.hero_premium.clients.web.sockets.ConnectionClosedException;
 import io.github.hero_premium.program.ConfigManager;
 import io.github.hero_premium.program.Program;
+import io.github.hero_premium.program.loading.Extension;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
@@ -19,7 +20,7 @@ import java.util.Objects;
 import static io.github.hero_premium.clients.web.ToSendMessage.MessageType;
 import static io.github.hero_premium.clients.web.ToSendMessage.doneThinking;
 
-
+@Extension
 public class Server extends Client {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(Server.class);

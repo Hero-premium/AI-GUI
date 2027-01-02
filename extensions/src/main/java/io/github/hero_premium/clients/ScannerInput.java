@@ -1,6 +1,7 @@
 package io.github.hero_premium.clients;
 
 
+import io.github.hero_premium.program.loading.Extension;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
@@ -10,6 +11,7 @@ import org.slf4j.LoggerFactory;
 import java.util.Scanner;
 
 @SuppressWarnings("unused")
+@Extension
 public class ScannerInput extends Client {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ScannerInput.class);

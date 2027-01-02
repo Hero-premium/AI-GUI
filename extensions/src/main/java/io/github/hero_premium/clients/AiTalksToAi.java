@@ -2,6 +2,7 @@ package io.github.hero_premium.clients;
 
 
 import io.github.hero_premium.program.Program;
+import io.github.hero_premium.program.loading.Extension;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
@@ -9,6 +10,7 @@ import org.jspecify.annotations.NonNull;
 //FIXME double display bug
 //TODO make this compatible with streams
 @SuppressWarnings("unused")
+@Extension
 public class AiTalksToAi extends Client {
 
     public static final int MAX_TURNS = 100;

@@ -1,6 +1,7 @@
 package io.github.hero_premium.program;
 
 import io.github.hero_premium.clients.Client;
+import io.github.hero_premium.program.loading.ExtensionsFinder;
 import io.github.hero_premium.sqlite.SQLiteTable;
 import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
@@ -22,8 +23,9 @@ public class Main {
     private static final Logger LOGGER = LoggerFactory.getLogger(Main.class);
     private static final String DEFAULT_CLIENT = "io.github.hero_premium.clients.web.Server";
 
-    static void main(String @NonNull [] args) throws NoSuchMethodException, InvocationTargetException, InstantiationException, IllegalAccessException, ClassNotFoundException {
+    static void main(String @NonNull [] args) throws Exception {
         addShutdownHook();
+        ExtensionsFinder.onLaunch();
         if (args.length == 0) {
             LOGGER.info("No arguments provided");
             LOGGER.debug("falling back to the default client {}", DEFAULT_CLIENT);

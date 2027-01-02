@@ -1,6 +1,7 @@
 package io.github.hero_premium.clients.javafx;
 
 import io.github.hero_premium.clients.Client;
+import io.github.hero_premium.program.loading.Extension;
 import javafx.application.Platform;
 import javafx.concurrent.Task;
 import javafx.geometry.Insets;
@@ -20,7 +21,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.Locale;
-
+@Extension
 public class JavaFX extends Client {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(JavaFX.class);

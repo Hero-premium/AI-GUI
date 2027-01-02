@@ -3,8 +3,9 @@ package io.github.hero_premium.tools
 import com.ezylang.evalex.EvaluationException
 import com.ezylang.evalex.Expression
 import com.ezylang.evalex.parser.ParseException
+import io.github.hero_premium.program.loading.Extension
 
-
+@Extension
 class Calculator :
     Tool(
         "Calculator",

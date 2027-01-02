@@ -5,11 +5,13 @@ import io.github.hero_premium.Role;
 import io.github.hero_premium.clients.Client;
 import io.github.hero_premium.localais.LocalAi;
 import io.github.hero_premium.program.conversations.ConversationsManager;
+import io.github.hero_premium.program.loading.Extension;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 
+@Extension
 public class InterruptAi extends Command {
 
     public InterruptAi() {

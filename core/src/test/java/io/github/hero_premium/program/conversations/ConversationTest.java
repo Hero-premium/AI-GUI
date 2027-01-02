@@ -108,7 +108,7 @@ class ConversationTest {
 
         assertThrows(
                 NullPointerException.class,
-                () -> nullCheck.chat((List<Requests.Message>) null, new FakeAi(), _ -> {})
+                () -> nullCheck.chat(null, new FakeAi(), _ -> {})
         );
         assertThrows(
                 NullPointerException.class,

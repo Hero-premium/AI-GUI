@@ -4,6 +4,7 @@ import io.github.hero_premium.Requests;
 import io.github.hero_premium.clients.Client;
 import io.github.hero_premium.localais.LocalAi;
 import io.github.hero_premium.program.conversations.ConversationsManager;
+import io.github.hero_premium.program.loading.Extension;
 import io.github.hero_premium.tools.ToolRegistry;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -11,6 +12,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.stream.Collectors;
 
+@Extension
 public class GetAllTools extends Command {
 
     public GetAllTools() {

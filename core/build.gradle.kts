@@ -10,5 +10,4 @@ dependencies {
 
 application {
     mainClass.set("io.github.hero_premium.program.Main")
-    applicationDefaultJvmArgs = listOf("--enable-native-access=ALL-UNNAMED")
 }
